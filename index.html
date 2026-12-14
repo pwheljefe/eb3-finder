@@ -208,6 +208,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <button id="hnew" aria-pressed="false">Doar noi (7 zile)</button>
 <button id="hhouse" aria-pressed="false">Cu cazare</button>
 <button id="hmail" aria-pressed="false">Cu email</button>
+<button id="hstarted" aria-pressed="false">Arată și cele începute</button>
 </div>
 <div class="kpi"><div><b id="hk1">–</b><span>joburi</span></div><div><b id="hk2">–</b><span>locuri</span></div><div><b id="hk3">–</b><span>noi (7 zile)</span></div></div>
 <div id="hout"></div>
@@ -578,7 +579,8 @@ $('cpd').value=iso(new Date());$('cc').onchange=calcDef;for(const id of ['cpd','
 
 
 // ---------- H-2B ----------
-let HJ=null,hview=[],hshown=0,hf={new:false,house:false,mail:false};
+let HJ=null,hview=[],hshown=0,hf={new:false,house:false,mail:false,started:false};
+const closeBy=s=>{if(!s)return null;const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-21);return d};
 const isoToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dRO=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short',year:'numeric'}):'–';
 const daysAgo=s=>s?Math.round((Date.now()-new Date(s+'T00:00:00'))/864e5):999;
@@ -589,12 +591,12 @@ async function loadH2B(){
  catch(e){$('hmeta').textContent='Datele H-2B nu sunt încă disponibile (prima actualizare automată rulează zilnic).';HJ={jobs:[],meta:{}};return}
  const ss=[...new Set(HJ.jobs.map(j=>j.state).filter(Boolean))].sort();
  $('hsta').innerHTML='<option value="">Toate</option>'+ss.map(s=>`<option>${esc(s)}</option>`).join('');
- const m=HJ.meta||{};$('hmeta').textContent=`Actualizat ${m.feedDate?dRO(m.feedDate):'–'} din SeasonalJobs.dol.gov · doar joburi care nu s-au terminat încă.`;
+ const m=HJ.meta||{};$('hmeta').textContent=`Actualizat ${m.feedDate?dRO(m.feedDate):'–'} din SeasonalJobs.dol.gov. Joburile care au început deja sunt ascunse; cele terminate se șterg automat.`;
 }
 function runH(){
  if(!HJ)return;
  const q=fold($('q').value.trim()),st=$('hsta').value,mn=+$('hmin').value||0,t=isoToday();
- hview=HJ.jobs.filter(j=>(!st||j.state===st)&&(!mn||hourly(j)>=mn)&&(!hf.new||daysAgo(j.seen)<=7)&&(!hf.house||j.housing)&&(!hf.mail||j.email)&&(!q||fold([j.title,j.occ,j.employer,j.city,j.state,tr(j.title||'')].join(' ')).includes(q)));
+ hview=HJ.jobs.filter(j=>(hf.started||!j.start||j.start>=t)&&(!st||j.state===st)&&(!mn||hourly(j)>=mn)&&(!hf.new||daysAgo(j.seen)<=7)&&(!hf.house||j.housing)&&(!hf.mail||j.email)&&(!q||fold([j.title,j.occ,j.employer,j.city,j.state,tr(j.title||'')].join(' ')).includes(q)));
  const so=$('hsort').value;
  hview.sort(so==='w'?(a,b)=>hourly(b)-hourly(a):so==='s'?(a,b)=>(a.start||'9')<(b.start||'9')?-1:1:so==='k'?(a,b)=>(b.workers||0)-(a.workers||0):(a,b)=>(b.seen||'').localeCompare(a.seen||'')||(b.accepted||'').localeCompare(a.accepted||''));
  $('hk1').textContent=hview.length.toLocaleString('ro-RO');$('hk2').textContent=hview.reduce((s,j)=>s+(j.workers||0),0).toLocaleString('ro-RO');$('hk3').textContent=hview.filter(j=>daysAgo(j.seen)<=7).length.toLocaleString('ro-RO');
@@ -605,7 +607,7 @@ function hcard(j,i){
  const w=hourly(j);const k='H2B:'+j.id;
  return `<article class="c"><div class="hd"><h3>${esc(tc(j.title||'Job'))}${ro?`<br><span class="m" style="font-weight:400;font-size:14px">≈ ${esc(ro)}</span>`:''}</h3><div class="n">${w?'$'+w.toFixed(2):'–'}<small>pe oră</small></div></div>
  <div class="tg">${daysAgo(j.seen)<=7?'<span class="new">NOU</span>':''}<span>${esc(j.employer||'')}</span><span>${esc(tc(j.city||''))}${j.state?', '+esc(j.state):''}</span><span>${j.workers||'?'} locuri</span>${j.housing?'<span class="ow">Cazare oferită</span>':''}</div>
- <div class="m">Perioada: ${dRO(j.start)} → ${dRO(j.end)}${w?` · ≈ ${money(w*(j.hours||40)*52)}/an la normă întreagă`:''}${j.exp?` · cere ${j.exp} luni experiență`:' · fără experiență cerută'}</div>
+ <div class="m">Perioada: ${dRO(j.start)} → ${dRO(j.end)}${(()=>{const c=closeBy(j.start);if(!c)return '';const dl=Math.round((c-Date.now())/864e5);return dl>=0?` · <b style="color:var(--co)">aplică până pe ${c.toLocaleDateString('ro-RO',{day:'numeric',month:'short'})} (${dl} zile)</b>`:' · <b style="color:var(--warn)">recrutare probabil închisă</b>'})()}${w?` · ≈ ${money(w*(j.hours||40)*52)}/an la normă întreagă`:''}${j.exp?` · cere ${j.exp} luni experiență`:' · fără experiență cerută'}</div>
  ${info&&info[1]?`<details class="jd"><summary>Ce faci: ${esc(info[0])}</summary><p>${esc(info[1])}</p></details>`:''}
  ${j.duties?`<details class="jd"><summary>Descriere (engleză)</summary><p>${esc(j.duties)}</p></details>`:''}
  ${j.phone?`<div class="m">Tel: ${esc(j.phone)}</div>`:''}
@@ -622,7 +624,7 @@ $('hmore').onclick=hmore;
 $('hout').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.hce!==undefined){const j=hview[+b.dataset.hce];navigator.clipboard.writeText(j.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat'})}
  if(b.dataset.hs!==undefined){const j=hview[+b.dataset.hs],k='H2B:'+j.id;if(SL[k])delete SL[k];else SL[k]={name:'H-2B · '+(j.employer||''),n:j.workers||0,titles:tc(j.title||'')+' $'+hourly(j).toFixed(2)+'/oră',loc:tc(j.city||'')+', '+(j.state||''),phone:j.phone||'',email:j.email||''};saveSL();b.classList.toggle('on',!!SL[k]);b.textContent=SL[k]?'✓ În listă':'+ Listă';drawSL()}});
-for(const id of ['hnew','hhouse','hmail'])$(id).onclick=()=>{const k=id.slice(1);hf[k]=!hf[k];$(id).setAttribute('aria-pressed',hf[k]);runH()};
+for(const id of ['hnew','hhouse','hmail','hstarted'])$(id).onclick=()=>{const k=id.slice(1);hf[k]=!hf[k];$(id).setAttribute('aria-pressed',hf[k]);runH()};
 for(const id of ['hsta','hsort'])$(id).onchange=runH;$('hmin').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(runH,250)};
 let MODE='eb3';
 async function setMode(m){MODE=m;document.body.classList.toggle('h2b',m==='h2b');$('mEB3').setAttribute('aria-selected',m==='eb3');$('mH2B').setAttribute('aria-selected',m==='h2b');
