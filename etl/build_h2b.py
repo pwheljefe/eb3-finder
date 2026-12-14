@@ -110,10 +110,12 @@ def main():
         print("unexpected keys:", sorted(feed[0])[:60], file=sys.stderr)
 
     old = {}
+    old_existed = OUT.exists()
     if OUT.exists():
         old = {j["id"]: j for j in json.loads(OUT.read_text()).get("jobs", []) if j.get("id")}
     t = today.isoformat()
     new = 0
+    new_ids = []
     for r in feed:
         j = job(r, t)
         if not j["id"]:
@@ -122,12 +124,14 @@ def main():
             j["seen"] = min(old[j["id"]].get("seen", t), j["seen"])
         else:
             new += 1
+            new_ids.append(j["id"])
         old[j["id"]] = j
     jobs = [j for j in old.values() if (j.get("end") or "9999") >= t]
     jobs.sort(key=lambda j: (j.get("seen") or "", j.get("accepted") or ""), reverse=True)
     meta = {"feedDate": feed_date, "built": D.datetime.now(D.timezone.utc).isoformat(timespec="seconds"),
             "source": "https://seasonaljobs.dol.gov/feeds", "count": len(jobs), "newToday": sum(1 for j in jobs if j.get("seen") == t), "added": new,
             "workers": sum(j.get("workers") or 0 for j in jobs)}
+    (ROOT / "etl" / ".new_ids.json").write_text(json.dumps(new_ids if old_existed else []))
     OUT.write_text(json.dumps({"meta": meta, "jobs": jobs}, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps(meta))
 

@@ -131,6 +131,13 @@ body:not(.h2b) #h2b{display:none}
 #slist ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 #slist li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}
 #slist li b{color:var(--ink)}
+#slist li{display:grid;gap:6px}
+.slh{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.slh .x{min-height:32px;padding:0 10px;border-radius:8px}
+.slr{display:flex;gap:10px;align-items:center}
+.slr select{width:auto;min-height:40px}
+#slist input{min-height:40px;font-size:15px}
+#profs button small{opacity:.7}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:10px}
 #cpmsg{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:6px}
@@ -243,14 +250,17 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 
 <section id="lista"><div class="w">
 <h2>Lista ta</h2>
-<p class="m">Firmele salvate cu „+ Listă”. Rămân pe acest telefon.</p>
+<p class="m">Fiecare persoană are lista ei. Datele rămân pe telefonul pe care le salvezi.</p>
+<div class="chips" id="profs"></div>
+<div id="prenw" class="acts" hidden><input id="pname" maxlength="20" style="flex:1" aria-label="Nume"><button class="p" id="psave">Salvează</button></div>
+<div class="tg" id="ssum" style="margin:8px 0"></div>
 <div id="slist" class="m">Nicio firmă încă.</div>
 <div class="acts">
 <button id="cpem">Copiază emailurile</button>
 <button id="cpcsv">Copiază lista</button>
 <button id="clr">Golește</button>
 </div>
-<p class="m" style="margin-top:20px">Email gata scris, în engleză. Apasă „Email” pe o firmă ca să-l completeze automat.</p>
+<p class="m" style="margin-top:20px" id="tplh">Email gata scris, în engleză. Apasă „Email” pe o firmă (EB-3) sau pe un job (H-2B) ca să-l completeze automat.</p>
 <textarea id="tpl"></textarea>
 <div class="acts"><button class="p" id="cptpl">Copiază emailul</button></div>
 <div id="cpmsg"></div>
@@ -263,7 +273,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <div><h3>Coada e lungă la necalificat</h3><p>Visa Bulletin decembrie 2026: EB-3 Other Workers, restul lumii, dată finală 1 iunie 2022. Calificat: 15 iunie 2024.</p></div>
 <div><h3>PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea. Tu plătești doar taxele tale: viză, medical, traduceri.</p></div>
 <div><h3>H-2B pe scurt</h3><p>Viză temporară pentru muncă sezonieră necalificată (hoteluri, amenajări, restaurante, procesare pește). Jobul are dată de început și de sfârșit, apoi te întorci. România e pe lista țărilor eligibile. Angajatorul plătește recrutarea; nu plăti taxe de plasare. Lista se actualizează zilnic din SeasonalJobs.dol.gov.</p></div>
-<div class="r"><h3>Semne de țeapă</h3><p>Bani pentru „loc garantat”, fără numele firmei, fără număr de caz PERM. Caută firma aici înainte să plătești ceva.</p></div>
+<div class="r"><h3>Semne de țeapă</h3><p>Firmele interzise de DOL (debarment) au etichetă roșie „⚠ Interzisă de DOL”; lista se verifică zilnic. Bani pentru „loc garantat”, fără numele firmei, fără număr de caz PERM. Caută firma aici înainte să plătești ceva.</p></div>
 </div>
 <p class="fine">Date EB-3: <span id="permlab">DOL PERM Disclosure FY2026 Q4</span>, se actualizează automat când DOL publică un trimestru nou. Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. „Cum aplici” e estimat automat din email și mărimea firmei (500+ angajați = firmă mare), nu verificat firmă cu firmă. Surse: <a href="https://seasonaljobs.dol.gov/feeds">SeasonalJobs.dol.gov (H-2B, zilnic)</a> · <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
 </div></section>
@@ -378,8 +388,13 @@ const DS={};let view=[],shown=0,sel=new Set([0,1]),sts=new Set([0,1]);
 const HOW=['Email de imigrare – nu citesc aplicări, aplică pe site','Email de consultant/avocat – contactează firma direct','Firmă de staffing – aplică pe platforma lor','Firmă mare – aplică pe site-ul de cariere','Firmă mică – email sau telefon direct'];
 const SN=['Aprobat','Aprobat, expirat','Respins','Retras'];
 const AP=['Se aplică fără studii (EB-3 Other Workers)','Cere 2+ ani experiență (EB-3 calificat)','Cere licență universitară'];
-let SL={};try{SL=JSON.parse(localStorage.getItem('eb3-sl')||'{}')||{}}catch(e){SL={}}
-const saveSL=()=>{try{localStorage.setItem('eb3-sl',JSON.stringify(SL))}catch(e){}};
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let PROF=LS.get('eb3-profiles',['Eu','Ea']),PI=LS.get('eb3-prof',0);
+{const old=LS.get('eb3-sl',null);if(old&&!LS.get('eb3-sl-0',null)){LS.set('eb3-sl-0',old)}}
+let SL=LS.get('eb3-sl-'+PI,{})||{};
+const saveSL=()=>LS.set('eb3-sl-'+PI,SL);
+const STS=['De trimis','Trimis','A răspuns','Interviu','Ofertă','Refuz'];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const money=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'–';
 const day=d=>d?new Date(BASE+d*864e5).toLocaleDateString('ro-RO',{timeZone:'UTC'}):'–';
 const tc=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
@@ -444,7 +459,7 @@ function card(o,i){
  const best=o.cats[0]?0:o.cats[1]?1:2;
  const loc=ps[0]?.[1]||'';const nm=o.name;
  return `<article class="c"><div class="hd"><h3>${esc(nm)}</h3><div class="n">${o.n}<small> cereri</small></div></div>
- <div class="tg"><span class="ap ${best===0?'y':''}">${AP[best]}</span></div>
+ <div class="tg">${debTag(nm)}<span class="ap ${best===0?'y':''}">${AP[best]}</span></div>
  <div class="tg"><span class="${o.score>=70?'ow':''}">Scor ${o.score} · ${o.score>=70?'foarte bun':o.score>=50?'bun':'slab'}</span><span>Sponsor: ${[[1,'2024'],[2,'2025'],[4,'2026']].filter(([b])=>o.mask&b).map(x=>x[1]).join(', ')||'2026'}</span><span>Aprobări ${o.rate}%</span>${o.days?`<span>PERM ~${Math.round(o.days/30.4)} luni</span>`:''}${o.staff?'<span class="st">Firmă de staffing</span>':'<span>Angajator direct</span>'}</div>
  <ul class="pos">${pl}</ul>
  ${ps.length>6?`<div class="m">+ încă ${ps.length-6} poziții</div>`:''}
@@ -476,7 +491,7 @@ $('out').addEventListener('click',ev=>{
  if(b.dataset.s!==undefined){
   const o=view[+b.dataset.s];
   if(SL[o.key])delete SL[o.key];
-  else SL[o.key]={name:o.name,n:o.n,titles:o.pos.slice(0,3).map(p=>tc(p[0])+' '+money(p[3])+'/an ('+SN[p[2]]+')').join('; '),loc:top(o.ci,2).map(x=>tc(x[0])).join('; '),phone:o.phone,email:o.email};
+  else SL[o.key]={name:o.name,n:o.n,titles:o.pos.slice(0,3).map(p=>tc(p[0])+' '+money(p[3])+'/an ('+SN[p[2]]+')').join('; '),loc:top(o.ci,2).map(x=>tc(x[0])).join('; '),phone:o.phone,email:o.email,st:0,d:today()};
   saveSL();b.classList.toggle('on',!!SL[o.key]);b.textContent=SL[o.key]?'✓ În listă':'+ Listă';drawSL();
  }
  if(b.dataset.ce!==undefined){const o=view[+b.dataset.ce];navigator.clipboard.writeText(o.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat – selectează manual'})}
@@ -486,9 +501,22 @@ $('out').addEventListener('click',ev=>{
  }
 });
 function drawSL(){
- const v=Object.values(SL);$('k4').textContent=v.length;
- $('slist').innerHTML=v.length?'<ul>'+v.map(s=>`<li><b>${esc(s.name)}</b> (${s.n}) — ${esc(s.titles)} — ${esc(s.loc)}${s.phone?' — '+esc(s.phone):''}${s.email?' — '+esc(s.email):''}</li>`).join('')+'</ul>':'Nicio firmă încă.';
+ $('profs').innerHTML=PROF.map((p,i)=>`<button data-pi="${i}" aria-pressed="${i===PI}">${esc(p)} <small>(${Object.keys(LS.get('eb3-sl-'+i,{})||{}).length})</small></button>`).join('')+`<button id="pren" title="Redenumește">✎ Nume</button>`;
+ const v=Object.entries(SL);$('k4').textContent=v.length;
+ const cnt=STS.map((_,s)=>v.filter(([,x])=>(x.st||0)===s).length);
+ $('ssum').innerHTML=v.length?STS.map((n,s)=>`<span class="${s>=2&&s<=4&&cnt[s]?'ow':''}">${n}: ${cnt[s]}</span>`).join(''):'';
+ $('slist').innerHTML=v.length?'<ul>'+v.sort((a,b)=>(a[1].st||0)-(b[1].st||0)).map(([k,s])=>`<li data-k="${esc(k)}"><div class="slh"><b>${esc(s.name)}</b><button class="x" data-del="1" aria-label="Șterge">×</button></div>
+ <div>${esc(s.titles)} — ${esc(s.loc)}</div>${s.email||s.phone?`<div>${esc(s.email||'')}${s.email&&s.phone?' · ':''}${esc(s.phone||'')}</div>`:''}
+ <div class="slr"><select data-st="1" aria-label="Status">${STS.map((n,i)=>`<option value="${i}"${(s.st||0)===i?' selected':''}>${n}</option>`).join('')}</select><span class="m">${s.d?'din '+esc(s.d):''}</span></div>
+ <input data-note="1" value="${esc(s.note||'')}" placeholder="Notiță (ex: au cerut CV, interviu luni)"></li>`).join('')+'</ul>':'Nicio firmă încă. Apasă „+ Listă” pe o firmă.';
 }
+$('slist').addEventListener('change',e=>{const li=e.target.closest('li');if(!li)return;const s=SL[li.dataset.k];if(!s)return;
+ if(e.target.dataset.st){s.st=+e.target.value;s.d=today()}if(e.target.dataset.note){s.note=e.target.value}saveSL();drawSL()});
+$('slist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const li=b.closest('li');delete SL[li.dataset.k];saveSL();drawSL();run();if(MODE==='h2b')runH()});
+$('profs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pren'){$('prenw').hidden=false;$('pname').value=PROF[PI];$('pname').focus();return}
+ PI=+b.dataset.pi;LS.set('eb3-prof',PI);SL=LS.get('eb3-sl-'+PI,{})||{};drawSL();run();if(MODE==='h2b')runH()});
+$('psave').onclick=()=>{const v=$('pname').value.trim();if(v){PROF[PI]=v.slice(0,20);LS.set('eb3-profiles',PROF)}$('prenw').hidden=true;drawSL()};
 function fillTpl(emp,job,loc){
  $('tpl').value=`Subject: EB-3 sponsorship – application for ${job||'[position]'}${loc?' ('+loc+')':''}
 
@@ -513,6 +541,31 @@ Best regards,
 [Phone / WhatsApp]
 [Email]`;
 }
+
+function fillTplH2B(j){
+ const loc=[tc(j.city||''),j.state].filter(Boolean).join(', ');const per=`${j.start||''} – ${j.end||''}`;
+ $('tpl').value=`Subject: Application – ${tc(j.title||'')} (H-2B, ${loc}, ${per})
+
+Dear Hiring Team at ${j.employer||'[Company]'},
+
+My name is [Your name] and I am writing from Romania to apply for the ${tc(j.title||'')} position in ${loc}, listed on SeasonalJobs.dol.gov (case ${j.id}), for the season ${per}.
+
+- I am available for the full season and can arrive before the start date.
+- I understand this is a temporary H-2B position and I plan to return home at the end of the season. Romania is an H-2B eligible country.
+- Experience: [your relevant experience, e.g. hotel front desk, restaurant service, cleaning]
+- English level: [basic / intermediate / fluent]
+- I am happy to do a video interview at any time and can send my CV and passport copy right away.
+
+Could you please let me know the next steps for applying?
+
+Thank you for your time.
+
+Best regards,
+[Your name]
+[Phone / WhatsApp]
+[Email]`;
+ $('tplh').textContent='Email H-2B pentru '+(j.employer||'firmă')+' (modifică părțile dintre paranteze).';
+}
 fillTpl('','','');drawSL();
 function copy(txt){
  navigator.clipboard.writeText(txt).then(()=>{$('cpmsg').textContent='Copiat.'},()=>{$('cpmsg').textContent='Copierea a fost blocată; selectează textul manual.'});
@@ -520,7 +573,7 @@ function copy(txt){
 $('cptpl').onclick=()=>copy($('tpl').value);
 $('cpcsv').onclick=()=>{
  const v=Object.values(SL);const qq=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
- copy(['Firma,Cereri,Joburi,Locatii,Telefon,Email',...v.map(s=>[s.name,s.n,s.titles,s.loc,s.phone,s.email].map(qq).join(','))].join('\n'));
+ copy(['Persoana,Firma,Status,Data,Notita,Joburi,Locatii,Telefon,Email',...v.map(s=>[PROF[PI],s.name,STS[s.st||0],s.d||'',s.note||'',s.titles,s.loc,s.phone,s.email].map(qq).join(','))].join('\n'));
 };
 $('cpem').onclick=()=>{const v=Object.values(SL).map(s=>s.email).filter(Boolean);copy(v.length?v.join(', '):'');if(!v.length)$('cpmsg').textContent='Nicio adresă în listă.'};
 $('clr').onclick=()=>{SL={};saveSL();drawSL();run()};
@@ -606,7 +659,7 @@ function hcard(j,i){
  const soc=String(j.soc||'').slice(0,7);const info=soc?jobInfo(soc,j.occ||''):null;const ro=tr(j.title||'');
  const w=hourly(j);const k='H2B:'+j.id;
  return `<article class="c"><div class="hd"><h3>${esc(tc(j.title||'Job'))}${ro?`<br><span class="m" style="font-weight:400;font-size:14px">≈ ${esc(ro)}</span>`:''}</h3><div class="n">${w?'$'+w.toFixed(2):'–'}<small>pe oră</small></div></div>
- <div class="tg">${daysAgo(j.seen)<=7?'<span class="new">NOU</span>':''}<span>${esc(j.employer||'')}</span><span>${esc(tc(j.city||''))}${j.state?', '+esc(j.state):''}</span><span>${j.workers||'?'} locuri</span>${j.housing?'<span class="ow">Cazare oferită</span>':''}</div>
+ <div class="tg">${debTag(j.employer)}${daysAgo(j.seen)<=7?'<span class="new">NOU</span>':''}<span>${esc(j.employer||'')}</span><span>${esc(tc(j.city||''))}${j.state?', '+esc(j.state):''}</span><span>${j.workers||'?'} locuri</span>${j.housing?'<span class="ow">Cazare oferită</span>':''}</div>
  <div class="m">Perioada: ${dRO(j.start)} → ${dRO(j.end)}${(()=>{const c=closeBy(j.start);if(!c)return '';const dl=Math.round((c-Date.now())/864e5);return dl>=0?` · <b style="color:var(--co)">aplică până pe ${c.toLocaleDateString('ro-RO',{day:'numeric',month:'short'})} (${dl} zile)</b>`:' · <b style="color:var(--warn)">recrutare probabil închisă</b>'})()}${w?` · ≈ ${money(w*(j.hours||40)*52)}/an la normă întreagă`:''}${j.exp?` · cere ${j.exp} luni experiență`:' · fără experiență cerută'}</div>
  ${info&&info[1]?`<details class="jd"><summary>Ce faci: ${esc(info[0])}</summary><p>${esc(info[1])}</p></details>`:''}
  ${j.duties?`<details class="jd"><summary>Descriere (engleză)</summary><p>${esc(j.duties)}</p></details>`:''}
@@ -616,6 +669,7 @@ function hcard(j,i){
  ${j.url?`<a href="${esc(/^https?:/i.test(j.url)?j.url:'https://'+j.url)}">Aplică online</a>`:''}
  <a href="https://seasonaljobs.dol.gov/jobs/${enc(j.id)}">Pe DOL</a>
  <a href="https://www.google.com/search?q=${enc('"'+(j.employer||'')+'" '+(j.city||'')+' jobs')}">Caută firma</a>
+ <button data-he="${i}">Email</button>
  <button data-hs="${i}" class="${SL[k]?'on':''}">${SL[k]?'✓ În listă':'+ Listă'}</button>
  </div><div class="m" style="font-size:12px">Caz ${esc(j.id)} · acceptat de DOL ${dRO(j.accepted)}</div></article>`;
 }
@@ -623,7 +677,8 @@ function hmore(){const c=$('hcards');if(!c){$('hmore').hidden=true;return}const 
 $('hmore').onclick=hmore;
 $('hout').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.hce!==undefined){const j=hview[+b.dataset.hce];navigator.clipboard.writeText(j.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat'})}
- if(b.dataset.hs!==undefined){const j=hview[+b.dataset.hs],k='H2B:'+j.id;if(SL[k])delete SL[k];else SL[k]={name:'H-2B · '+(j.employer||''),n:j.workers||0,titles:tc(j.title||'')+' $'+hourly(j).toFixed(2)+'/oră',loc:tc(j.city||'')+', '+(j.state||''),phone:j.phone||'',email:j.email||''};saveSL();b.classList.toggle('on',!!SL[k]);b.textContent=SL[k]?'✓ În listă':'+ Listă';drawSL()}});
+ if(b.dataset.he!==undefined){fillTplH2B(hview[+b.dataset.he]);$('tpl').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(b.dataset.hs!==undefined){const j=hview[+b.dataset.hs],k='H2B:'+j.id;if(SL[k])delete SL[k];else SL[k]={name:'H-2B · '+(j.employer||''),n:j.workers||0,titles:tc(j.title||'')+' $'+hourly(j).toFixed(2)+'/oră',loc:tc(j.city||'')+', '+(j.state||''),phone:j.phone||'',email:j.email||'',st:0,d:today()};saveSL();b.classList.toggle('on',!!SL[k]);b.textContent=SL[k]?'✓ În listă':'+ Listă';drawSL()}});
 for(const id of ['hnew','hhouse','hmail','hstarted'])$(id).onclick=()=>{const k=id.slice(1);hf[k]=!hf[k];$(id).setAttribute('aria-pressed',hf[k]);runH()};
 for(const id of ['hsta','hsort'])$(id).onchange=runH;$('hmin').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(runH,250)};
 let MODE='eb3';
@@ -632,6 +687,12 @@ async function setMode(m){MODE=m;document.body.classList.toggle('h2b',m==='h2b')
  if(m==='h2b'){await loadH2B();runH()}}
 $('mEB3').onclick=()=>setMode('eb3');$('mH2B').onclick=()=>setMode('h2b');
 {let m='eb3';try{m=localStorage.getItem('eb3-mode')||'eb3'}catch(e){}if(location.hash==='#h2b')m='h2b';setMode(m)}
+
+
+let DEB=new Map();
+const dkey=n=>String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|DBA)\b/g,' ').replace(/\s+/g,' ').trim();
+const debTag=n=>{const d=DEB.get(dkey(n));return d?`<span class="st">⚠ Interzisă de DOL (${esc(d.program)})${d.end?' până la '+esc(dRO(d.end)):''}</span>`:''};
+fetch('debarred.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;for(const x of d.items||[])DEB.set(x.key||dkey(x.name),x);if(DEB.size){run();if(MODE==='h2b')runH()}}).catch(()=>{});
 
 get('eb3.json','datele DOL 2026 (≈0,7 MB)').then(()=>{fill();ok();run()}).catch(e=>{$('st').textContent='Nu s-au putut încărca datele: '+e.message+'. Reîncarcă pagina.'});
 }

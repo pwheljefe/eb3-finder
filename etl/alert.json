@@ -1,0 +1,36 @@
+{
+  "include": [
+    "front desk",
+    "desk clerk",
+    "desk agent",
+    "receptionist",
+    "guest service",
+    "concierge",
+    "reservation",
+    "server",
+    "waiter",
+    "waitress",
+    "host",
+    "hostess",
+    "bartender",
+    "barista",
+    "busser",
+    "food runner",
+    "banquet",
+    "cashier",
+    "administrative",
+    "office clerk",
+    "hotel clerk",
+    "office assistant",
+    "food & beverage",
+    "front office"
+  ],
+  "exclude": [
+    "caregiver",
+    "nanny",
+    "home health",
+    "nursing aide",
+    "personal care"
+  ],
+  "minHourly": 0
+}
