@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Căutare angajatori EB-3</title>
+<meta name="claude:search" content="Unealtă cu datele publice PERM ale Departamentului Muncii din SUA care listează angajatorii care sponsorizează green card EB-3, grupați pe firmă, cu filtre pe categorie, stat, salariu și firme care au angajat români. Filtrezi, salvezi o listă scurtă și deschizi căutări de joburi pentru fiecare firmă. Aspect de fișă tehnică, bandă albastră, carduri dense.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#4a5068,#9aa2bd);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d3dbf5,#25305a);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0b7a3e,#5fd28f);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--co2)}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.p{background:var(--co);color:#fff;border-color:var(--co)}
+:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:22px 0 26px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:700}
+.top p{margin:10px 0 0;max-width:62ch;color:#dbe3ff}
+</style>
+<header class="top"><div class="w">
+<h1>Angajatori EB-3, direct din datele oficiale</h1>
+<p>Toate cererile PERM decise în anul fiscal 2026 (oct. 2025 – sep. 2026), din datele publice ale Departamentului Muncii din SUA. Pentru fiecare poziție: statusul, salariul anual și dacă ți se aplică. Îi contactezi tu, fără agenție.</p>
+</div></header>
+
+<style>
+.load{background:var(--zone);border-bottom:1px solid var(--line);padding:14px 0}
+#st{font-weight:500;font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--co2);transition:width .2s}
+</style>
+<section class="load"><div class="w">
+<div id="st">Se încarcă datele DOL 2026 (≈0,7 MB)…</div>
+<div class="bar"><i id="pb"></i></div>
+</div></section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:640px}
+.tiles button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:4px;font:600 11px Inter,sans-serif;display:grid;place-items:center;line-height:1.1;background:var(--zone);color:var(--ink)}
+.tiles button small{display:block;font-weight:400;font-size:9px}
+.tiles button.on{outline:3px solid var(--warn);outline-offset:1px}
+@media(min-width:600px){.tiles button{font-size:13px}.tiles button small{font-size:10px}}
+</style>
+<style>
+.flt{padding:20px 0;border-bottom:1px solid var(--line)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.fg label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.fg input,.fg select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{min-height:40px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:16px}
+.kpi div{background:var(--bg);padding:10px 14px}
+.kpi b{display:block;font:600 28px/1.1 "Space Grotesk",sans-serif;color:var(--co2)}
+.kpi span{font-size:13px;color:var(--mut)}
+</style>
+<section class="flt"><div class="w">
+<h2 style="font-size:22px">Filtrează</h2>
+<div class="chips" id="cats" role="group" aria-label="Categorie">
+<button data-c="0" aria-pressed="true">EB-3 necalificat (Other Workers)</button>
+<button data-c="1" aria-pressed="true">EB-3 calificat (2+ ani experiență)</button>
+<button data-c="2" aria-pressed="false">Profesionist (licență+, EB-2/EB-3)</button>
+</div>
+<div class="chips" id="stats" role="group" aria-label="Status">
+<button data-s="0" aria-pressed="true">Aprobat (Certified)</button>
+<button data-s="1" aria-pressed="true">Aprobat, expirat</button>
+<button data-s="2" aria-pressed="false">Respins (Denied)</button>
+<button data-s="3" aria-pressed="false">Retras (Withdrawn)</button>
+</div>
+<div class="fg">
+<label>Caută (firmă, job, oraș; merge și în română)<input id="q" type="search" placeholder="ex: carne, menajeră, bucătar, poultry"></label>
+<label>Stat (worksite)<select id="sta"><option value="">Toate</option></select></label>
+<label>Salariu minim / an ($)<input id="wmin" type="number" inputmode="numeric" placeholder="ex: 30000"></label>
+<label>Minim cereri / firmă<input id="nmin" type="number" inputmode="numeric" value="1"></label>
+<label>Tip angajator<select id="typ"><option value="">Toți</option><option value="d">Doar angajatori direcți</option><option value="s">Doar firme de staffing</option></select></label>
+<label>Sortare<select id="sort"><option value="sc">Scor șanse</option><option value="n">Cele mai multe cereri</option><option value="aj">Salariu ajustat la costul vieții</option><option value="d">Cea mai recentă decizie</option><option value="w">Salariu mediu</option><option value="a">Nume A–Z</option></select></label>
+</div>
+<div class="kpi">
+<div><b id="k1">–</b><span>poziții (cereri)</span></div>
+<div><b id="k2">–</b><span>firme</span></div>
+<div><b id="k3">–</b><span>salariu median / an</span></div>
+<div><b id="k4">–</b><span>în lista ta scurtă</span></div>
+</div>
+<div class="mapw"><div class="m" style="margin:16px 0 6px">Poziții pe stat (apasă un stat ca să filtrezi; culoarea arată numărul)</div><div id="usmap" class="tiles"></div></div>
+</div></section>
+
+<style>
+.res{padding:20px 0 30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
+.c{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
+.c h3{font-size:18px;overflow-wrap:anywhere}
+.c .hd{display:flex;gap:8px;align-items:start;justify-content:space-between}
+.n{font:600 22px/1 "Space Grotesk",sans-serif;color:var(--co2);white-space:nowrap}
+.n small{font:13px Inter,sans-serif;color:var(--mut)}
+.m{font-size:14px;color:var(--mut)}
+.tg{display:flex;flex-wrap:wrap;gap:4px}
+.tg span{font-size:13px;background:var(--zone);border-radius:5px;padding:2px 7px}
+.tg span.ow{background:var(--co);color:#fff}
+.ln{display:flex;flex-wrap:wrap;gap:6px}
+.ln a,.ln button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;background:var(--bg)}
+.ln button.on{background:var(--co);color:#fff;border-color:var(--co)}
+.ce{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;background:var(--zone);border-radius:8px;padding:6px 6px 6px 10px}
+.ce span{overflow-wrap:anywhere;flex:1 1 160px}
+.ce button{min-height:40px;font-size:14px;background:var(--co);color:#fff;border-color:var(--co)}
+.empty{padding:30px;text-align:center;color:var(--mut);background:var(--zone);border-radius:12px;margin-top:12px}
+#more{margin:16px auto 0;display:block}
+</style>
+<section class="res"><div class="w">
+<h2 style="font-size:22px">Angajatori</h2>
+<div id="out"><div class="empty">Se încarcă…</div></div>
+<button id="more" hidden>Arată mai mulți</button>
+</div></section>
+
+<style>
+.pos{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.pos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.pos b{font-weight:600}
+.pos .w{font:600 15px "Space Grotesk",sans-serif;text-align:end;padding:0;margin:0;max-width:none}
+.pos .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--mut);font-size:13px}
+.s0{color:var(--ok);font-weight:600}.s1{color:var(--mut);font-weight:600}.s2,.s3{color:var(--warn);font-weight:600}
+.ap{font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--zone)}
+.ap.y{background:var(--ok);color:#fff}
+</style>
+<style>
+.jbs{padding:24px 0;border-top:1px solid var(--line)}
+.jg{border-bottom:1px solid var(--line);padding:10px 0}
+.jg summary{display:grid;gap:2px;cursor:pointer;min-height:44px;list-style:none}
+.jg summary::-webkit-details-marker{display:none}
+.jg summary b{font:600 17px "Space Grotesk",sans-serif}
+.jg summary b::after{content:" +";color:var(--co2)}
+.jg[open] summary b::after{content:" −"}
+.jg p{margin:6px 0 0;font-size:15px}
+.jd{grid-column:1/-1;font-size:13px}
+.jd summary{cursor:pointer;color:var(--co2);font-weight:600;min-height:28px}
+.jd p{margin:4px 0 0;color:var(--ink)}
+</style>
+<section class="jbs"><div class="w">
+<h2 style="font-size:22px">Ce înseamnă fiecare job</h2>
+<p class="m" style="margin:6px 0 0">Cele mai dese ocupații din pozițiile filtrate, cu ce faci concret. Apasă pe una ca s-o deschizi.</p>
+<div id="jobs" style="margin-top:8px"></div>
+</div></section>
+
+<style>
+.rep{padding:24px 0;border-top:1px solid var(--line)}
+.rr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rr b{font:700 18px "Space Grotesk",sans-serif}
+.rr .v{font:600 17px "Space Grotesk",sans-serif;text-align:end;color:var(--co2)}
+.rr .br{grid-column:2/4;height:8px;background:var(--zone);border-radius:4px;overflow:hidden}
+.rr .br i{display:block;height:100%;background:var(--co2)}
+.rr .d{grid-column:2/4;font-size:13px;color:var(--mut)}
+.rr.few{opacity:.55}
+.rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}
+.rtop label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.rtop select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+</style>
+<section class="rep"><div class="w">
+<h2 style="font-size:22px">Raport: salariu vs. costul vieții, pe stat</h2>
+<p class="m" style="margin:6px 0 0">Salariul anual median al pozițiilor filtrate mai sus (categorie, status, tip angajator, căutare), împărțit la indicele de prețuri al statului (BEA 2024, SUA = 100). „Ajustat” = cât valorează salariul la prețuri medii din SUA. Statele cu sub 50 de poziții sunt estompate.</p>
+<div class="rtop"><label>Ordonează după<select id="rsort"><option value="a">Salariu ajustat</option><option value="n">Număr poziții</option><option value="w">Salariu nominal</option><option value="c">Cost viață (mic → mare)</option></select></label></div>
+<div id="rep" style="margin-top:8px"></div>
+</div></section>
+
+<style>
+.sl{background:var(--zone);border-top:1px solid var(--line);padding:22px 0}
+.sl ul{margin:10px 0;padding-left:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:220px;font:14px/1.5 Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:10px}
+#cpmsg{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:6px}
+</style>
+<section class="sl"><div class="w">
+<h2 style="font-size:22px">Lista ta scurtă și mesajul către firme</h2>
+<div id="slist" class="m">Apasă „+ Listă” pe o firmă ca s-o salvezi aici.</div>
+<div class="acts" style="margin-top:10px">
+<button id="cpcsv">Copiază lista (CSV)</button>
+<button id="cpem">Copiază toate emailurile</button>
+<button id="clr">Golește lista</button>
+</div>
+<p class="m" style="margin:14px 0 0">Model de email (în engleză). Apasă „Email” pe o firmă ca să-l completezi pentru ea, apoi modifică tu restul.</p>
+<textarea id="tpl"></textarea>
+<div class="acts"><button class="p" id="cptpl">Copiază emailul</button></div>
+<div id="cpmsg"></div>
+</div></section>
+
+<style>
+.calc{padding:24px 0;border-top:1px solid var(--line)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px}
+.cg label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.cg input,.cg select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.res2{margin-top:16px;background:var(--co);color:#fff;border-radius:12px;padding:16px}
+.res2 b{display:block;font:700 clamp(28px,6vw,40px)/1.1 "Space Grotesk",sans-serif}
+.tl{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:#ffffff33}
+.tl i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;color:#dbe3ff}
+</style>
+<section class="calc"><div class="w">
+<h2 style="font-size:22px">Calculator: când ai primi viza</h2>
+<p class="m" style="margin:6px 0 0">Data ta de prioritate = ziua în care firma depune PERM. Viza vine când „data finală” din Visa Bulletin ajunge la ea. Estimare după ritmul din 2026; datele pot și da înapoi.</p>
+<div class="cg">
+<label>Categorie<select id="cc"><option value="0">EB-3 necalificat (Other Workers)</option><option value="1">EB-3 calificat / profesionist</option></select></label>
+<label>Data depunerii PERM<input id="cpd" type="date"></label>
+<label>Data finală actuală (Visa Bulletin)<input id="ccut" type="date"></label>
+<label>Ritm: luni avans pe an<input id="crate" type="number" step="0.5" min="1" max="36" inputmode="decimal"></label>
+</div>
+<div class="res2" id="cout"></div>
+</div></section>
+
+<style>
+.facts{padding:24px 0 40px}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.fx div{border-left:4px solid var(--co);background:var(--zone);padding:12px 14px;border-radius:0 10px 10px 0}
+.fx div.r{border-color:var(--warn)}
+.fx h3{font-size:17px;margin-bottom:6px}
+.fx p{margin:0;font-size:15px}
+</style>
+<section class="facts"><div class="w">
+<h2 style="font-size:22px">Ce trebuie să știi înainte</h2>
+<div class="fx">
+<div><h3>Cum funcționează</h3><p>Firma americană îți face oferta, depune PERM (ETA-9089) la DOL, apoi I-140 la USCIS. Când data ta de prioritate devine „curentă” în Visa Bulletin, faci interviul la ambasada din București.</p></div>
+<div><h3>Coada pentru necalificat e lungă</h3><p>Visa Bulletin decembrie 2026: EB-3 Other Workers, restul lumii (inclusiv România), dată finală <b>1 iunie 2022</b>. Adică acum primesc viza cei intrați în coadă acum ~4,5 ani. Plus durata PERM. EB-3 calificat merge mai repede (15 iunie 2024).</p></div>
+<div><h3>Costul PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea pentru PERM; nu ai voie să i le rambursezi. Tu plătești de regulă doar taxele tale: viza, examenul medical, traducerile.</p></div>
+<div class="r"><h3>Semne de țeapă</h3><p>Ți se cer bani pentru „loc garantat”, nu ți se spune numele firmei, nu primești numărul cazului PERM. Verifică pe aici că firma numită chiar a depus cereri PERM.</p></div>
+<div><h3>Cum folosești lista</h3><p>Firmele cu multe cereri necalificate (fabrici de carne/păsări, hoteluri, curățenie, îngrijire) sponsorizează repetat. Caută-le pe site-ul lor de cariere, sună la numărul din fișier și cere explicit „EB-3 sponsorship”.</p></div>
+</div>
+<p class="m" style="margin-top:14px">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației, pe baza cererilor din 2024 (DOL nu mai publică educația cerută). „Aprobat, expirat” = certificarea a trecut de 180 de zile; firma a sponsorizat, dar poziția aceea nu mai e deschisă. Scor șanse (0–100): ani de sponsorizare 2024–2026 (până la 40), procent aprobări 2026 (până la 30), volum cereri (până la 30). Staffing = cod NAICS 5613. Salariu ajustat = salariu × 100 / indicele de prețuri al statului (BEA 2024). Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC Performance Data</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA Regional Price Parities</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică; verifică fiecare ofertă cu un avocat de imigrare dacă ai dubii.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const CL=['Necalificat','Calificat','Profesionist'];
+const RPP={CA:110.7,HI:110.0,DC:109.9,NJ:108.8,NY:107.9,WA:107.0,MA:105.8,MD:105.0,NH:104.2,CT:103.6,FL:103.4,OR:103.4,CO:103.1,AK:102.4,RI:102.3,VA:101.1,AZ:100.7,NV:100.0,IL:100.0,DE:99.8,UT:98.9,MN:98.6,VT:98.0,PA:97.6,TX:97.1,ME:97.0,GA:96.3,MI:96.2,ID:95.5,MT:94.6,NC:94.3,WI:94.1,SC:93.7,IN:93.3,OH:92.8,WY:92.7,NM:92.2,TN:91.9,MO:90.8,KY:90.2,NE:90.1,KS:90.1,WV:89.5,ND:89.0,AL:88.8,SD:88.6,LA:88.2,OK:87.8,IA:87.8,MS:87.0,AR:86.9};
+const adj=(w,st)=>w&&RPP[st]?w*100/RPP[st]:w;
+const TILE='AK0,0 ME10,0 VT9,1 NH10,1 WA0,2 ID1,2 MT2,2 ND3,2 MN4,2 IL5,2 WI6,2 MI7,2 NY8,2 RI9,2 MA10,2 OR0,3 NV1,3 WY2,3 SD3,3 IA4,3 IN5,3 OH6,3 PA7,3 NJ8,3 CT9,3 CA0,4 UT1,4 CO2,4 NE3,4 MO4,4 KY5,4 WV6,4 VA7,4 MD8,4 DE9,4 AZ1,5 NM2,5 KS3,5 AR4,5 TN5,5 NC6,5 SC7,5 DC8,5 OK3,6 LA4,6 MS5,6 AL6,6 GA7,6 HI0,7 TX3,7 FL8,7 PR10,7'.split(' ').map(x=>{const [c,r]=x.slice(2).split(',');return[x.slice(0,2),+c,+r]});
+const RO={MEMBER:'membru',CREW:'echipă',PRODUCTION:'producție',PRODUCITON:'producție',POULTRY:'păsări',ASSISTANT:'asistent',ASSISTANTS:'asistenți',WORKER:'muncitor',WORKERS:'muncitori',FOOD:'alimente',LANDSCAPE:'peisagistică',LANDSCAPING:'peisagistică',LANDSCAPER:'peisagist',LABORER:'muncitor necalificat',LABORERS:'muncitori necalificați',LABOR:'muncă',NURSING:'îngrijire medicală',COOK:'bucătar',COOKS:'bucătari',HELPER:'ajutor',HELPERS:'ajutori',ASSEMBLER:'asamblor',ASSEMBLY:'asamblare',TECHNICIAN:'tehnician',TECHNICIANS:'tehnicieni',TECH:'tehnician',MANAGER:'manager',AIDE:'îngrijitor',AIDES:'îngrijitori',TRUCK:'camion',DRIVER:'șofer',DRIVERS:'șoferi',PROCESSOR:'procesator',PROCESSORS:'procesatori',LINE:'linie',RESTAURANT:'restaurant',GENERAL:'general',OPERATOR:'operator',OPERATORS:'operatori',SUPERVISOR:'supervizor',TEAM:'echipă',HOME:'la domiciliu',HANDLER:'manipulant',CHEF:'bucătar-șef',CLERK:'funcționar',SERVICE:'serviciu',SERVICES:'servicii',MAINTENANCE:'întreținere',HEALTH:'sănătate',ASSOCIATE:'angajat',SPECIALIST:'specialist',PREPARATION:'preparare',PREP:'preparare',ADMINISTRATIVE:'administrativ',HOUSEKEEPER:'menajeră',HOUSEKEEPING:'curățenie',NANNY:'bonă',FREIGHT:'marfă',NAIL:'unghii',NAILS:'unghii',FISH:'pește',ATTENDANT:'însoțitor',CARE:'îngrijire',CARING:'îngrijire',CAREGIVER:'îngrijitor',CAREGIVERS:'îngrijitori',CLEANER:'curățenie',CLEANERS:'curățenie',CLEANING:'curățenie',CUTTER:'tăietor',FARM:'fermă',FARMWORKER:'muncitor agricol',TRIMMER:'fasonator',EQUIPMENT:'utilaje',OFFICE:'birou',MECHANIC:'mecanic',CASHIER:'casier',PERSONAL:'personal',SERVER:'ospătar',WAITER:'ospătar',SALES:'vânzări',CONSTRUCTION:'construcții',INSTALLER:'instalator',INSTALLATION:'instalare',ARTIST:'artist',BOOKKEEPER:'contabil',PACKER:'ambalator',PACKAGING:'ambalare',PACKAGE:'colete',JANITOR:'îngrijitor clădire',CUSTODIAN:'îngrijitor clădire',STORE:'magazin',LEAD:'șef',VEHICLE:'vehicul',WAREHOUSE:'depozit',DISHWASHER:'spălător vase',PICKER:'culegător',KITCHEN:'bucătărie',MEAT:'carne',PROCESSING:'procesare',GROUNDS:'spații verzi',GROUNDSKEEPING:'spații verzi',CUSTOMER:'clienți',LEADER:'lider',INSULATION:'izolații',MATERIAL:'materiale',CARPENTER:'dulgher',CONCRETE:'beton',CEMENT:'ciment',MEDICAL:'medical',NURSE:'asistent medical',DENTAL:'dentar',AUTOMOTIVE:'auto',AUTO:'auto',CAR:'auto',IRRIGATION:'irigații',ANIMAL:'animale',STOCK:'stoc',GROOM:'îngrijitor cai',HORSE:'cai',METAL:'metal',MACHINE:'mașini',FIELD:'câmp',HEAVY:'grele',ELECTRICIAN:'electrician',ELECTRICAL:'electric',MASON:'zidar',QUALITY:'calitate',CAFETERIA:'cantină',BAKER:'brutar',PASTRY:'patiser',RECEPTIONIST:'recepționer',REPAIR:'reparații',TRACTOR:'tractor',MANICURIST:'manichiuristă',RETAIL:'comerț',DIESEL:'diesel',PAINTER:'zugrav',WELDER:'sudor',RANCH:'fermă',PLANT:'fabrică',FACTORY:'fabrică',MANUFACTURING:'producție',DELIVERY:'livrări',GROCERY:'alimentară',CDL:'permis CE',INSTRUCTOR:'instructor',TEACHER:'profesor',PRESCHOOL:'grădiniță',SECRETARY:'secretară',INVENTORY:'inventar',FINISHER:'finisor',WASH:'spălătorie',CARETAKER:'îngrijitor',COUNTER:'tejghea',NIGHT:'noapte',SHIFT:'tură',BEVERAGE:'băuturi',SANDWICH:'sandvișuri',AGRICULTURAL:'agricol',NURSERY:'pepinieră',POOL:'piscină',SWIMMING:'piscină',REINFORCING:'armare',ROOM:'cameră',ORDER:'comenzi',FRONT:'recepție',DESK:'birou',HAND:'manual',STAFF:'personal',SHOP:'atelier',BUTCHER:'măcelar',SLAUGHTER:'abator',DAIRY:'lactate',MILKER:'mulgător',ROOFER:'acoperișuri',PLUMBER:'instalator',FORKLIFT:'stivuitor',LOADER:'încărcător',SEWING:'croitorie',TAILOR:'croitor',BARBER:'frizer',HAIRSTYLIST:'coafor',HOUSE:'casă',KITCHENS:'bucătării'};
+const JOBS={
+'35-3023':['Lucrător fast-food / la tejghea','Iei comenzi, servești clienții, pregătești mâncare simplă (burgeri, cartofi, sandvișuri), faci curat. Ture inclusiv seara și în weekend. Fizic ușor-mediu, ești mult în picioare.'],
+'51-3022':['Tăietor / fasonator carne, pui, pește','Lucrezi pe linie într-o fabrică de procesare: tai, dezosezi și cureți carnea cu cuțitul sau cu mașini. Spațiu rece (~4°C), mișcări repetitive, ritm alert. Fizic greu.'],
+'37-3011':['Muncitor amenajări peisagistice / spații verzi','Tunzi iarba, plantezi, tai gard viu și crengi, pui mulci, ajuți la sisteme de irigații. Lucru afară, pe căldură sau frig. Fizic mediu-greu.'],
+'51-2092':['Asamblor în echipă','Montezi piese pe o linie de producție (remorci, mobilă, electrocasnice), cu scule de mână sau electrice, rotind sarcinile în echipă. Fizic mediu, repetitiv.'],
+'51-9198':['Ajutor în producție','Ajuți operatorii din fabrică: alimentezi mașinile, muți materiale, cureți utilajele și zona, ambalezi. Muncă de bază, fără experiență. Fizic mediu-greu.'],
+'31-1131':['Infirmier / asistent de îngrijire (CNA)','În cămine de bătrâni sau spitale: ajuți pacienții la spălat, îmbrăcat, mâncat, mutat din pat; măsori semne vitale. De obicei trebuie să iei certificarea CNA în SUA (curs scurt).'],
+'35-2014':['Bucătar de restaurant','Gătești felurile din meniu după rețete, pregătești ingredientele, ții curată stația. Uneori cere experiență (1–2 ani). Ritm rapid, căldură.'],
+'31-1121':['Îngrijitor la domiciliu (home health aide)','Mergi la casele bătrânilor sau bolnavilor: igienă, medicamente la oră, mâncare, plimbări, verificarea stării. Poate cere un curs scurt de certificare.'],
+'37-2012':['Cameristă / personal curățenie (hotel)','Faci camerele în hotel: schimbi lenjeria, cureți baia, aspiri, reumpli consumabilele. Normă de camere pe tură. Fizic mediu.'],
+'31-1122':['Îngrijitor personal','Ajuți persoane în vârstă sau cu dizabilități la treburile zilnice: igienă, gătit, curățenie, cumpărături, companie. Fără pregătire medicală.'],
+'53-3032':['Șofer de camion / TIR','Conduci camioane mari pe distanțe lungi sau regionale, încarci/descarci, ții evidența orelor. Necesită permis CDL american (clasa A) și de obicei experiență.'],
+'35-2021':['Lucrător preparare alimente','În bucătărie: speli, cureți și tai legume și carne, pregătești salate și porții, speli vase. Nivel de bază, fără experiență.'],
+'35-1011':['Bucătar-șef / chef','Conduci bucătăria: meniu, rețete, comenzi de marfă, coordonezi bucătarii. Cere de regulă câțiva ani de experiență (de multe ori bucătărie etnică specifică).'],
+'45-2092':['Muncitor agricol (culturi, sere, pepiniere)','Plantezi, uzi, culegi și sortezi plante, fructe, legume sau flori. Lucru afară sau în sere, sezonier ca ritm. Fizic greu.'],
+'53-7062':['Manipulant marfă / muncitor depozit','Încarci și descarci camioane, muți colete și paleți (de mână sau cu transpalet), pregătești comenzi în depozit. Fizic greu.'],
+'43-3031':['Contabil primar / operator contabilitate','Introduci facturi și plăți, faci reconcilieri, salarii și registre. Cere de obicei experiență și engleză bună.'],
+'39-9011':['Bonă','Ai grijă de copiii unei familii, adesea locuiești la ei: masă, joacă, teme, dus/adus de la școală. Engleză de bază utilă.'],
+'45-2041':['Sortator produse agricole','Sortezi și clasifici după calitate și mărime ouă, fructe, legume, nuci (ex. pecan) pe bandă. Repetitiv, în picioare.'],
+'37-2011':['Îngrijitor clădire / curățenie','Faci curat în birouri, școli, fabrici: aspiri, speli pardoseli, scoți gunoiul, igienizezi băi. Adesea ture de noapte.'],
+'53-7064':['Ambalator manual','Pui produse în cutii sau pungi, etichetezi, sigilezi, pui pe paleți. Pe bandă, repetitiv, fără experiență.'],
+'39-5092':['Manichiuristă / pedichiuristă','Faci manichiură, pedichiură, unghii false. În majoritatea statelor ai nevoie de licență locală de cosmetică.'],
+'43-6014':['Secretar / asistent administrativ','Răspunzi la telefon și email, programări, documente, arhivă. Cere engleză bună.'],
+'41-1011':['Șef de tură în magazin','Coordonezi vânzătorii și casierii, programul, stocurile și reclamațiile. Cere experiență în retail.'],
+'37-1012':['Șef echipă amenajări peisagistice','Conduci o echipă de grădinari: împarți lucrările, verifici calitatea, lucrezi și tu. Cere experiență.'],
+'53-7061':['Spălător vehicule și utilaje','Speli mașini, camioane, utilaje sau echipamente cu presiune și detergenți. Fizic mediu, ud.'],
+'35-3031':['Ospătar','Iei comenzi la masă, servești mâncarea și băutura, încasezi. Bacșișul contează mult. Engleză necesară.'],
+'45-2091':['Operator utilaje agricole','Conduci tractoare, combine și alte utilaje la arat, semănat, recoltat; le întreții. De obicei cere experiență.'],
+'47-2061':['Muncitor necalificat în construcții','Cari materiale, sapi, cureți șantierul, ajuți meseriașii, torni beton. Afară, fizic greu.'],
+'51-3023':['Muncitor abator','Sacrifici, tai și ambalezi animale (vite, porci, păsări) pe linia unui abator. Fizic greu, mediu solicitant.'],
+'53-7065':['Lucrător aprovizionare / pregătire comenzi','Pui marfa pe rafturi în magazin sau depozit, pregătești comenzi după listă (scanner). Fizic mediu.'],
+'11-9051':['Manager restaurant / alimentație','Conduci restaurantul: personal, program, stocuri, costuri, clienți. Cere experiență de conducere.'],
+'45-2093':['Muncitor fermă animale','Hrănești și îngrijești animale (vaci, porci, păsări, cai), mulgi, cureți adăposturile. Program devreme, fizic greu.'],
+'49-3011':['Mecanic avioane','Întreții și repari avioane. Necesită licență FAA (A&P) și pregătire tehnică.'],
+'35-1012':['Șef de tură în restaurant / bucătărie','Coordonezi echipa de bucătari și ospătari pe tură, verifici calitatea și timpul. Cere experiență.'],
+'43-9061':['Funcționar de birou','Introduci date, arhivezi, faci copii, răspunzi la telefon. Engleză necesară.'],
+'41-2011':['Casier','Scanezi produse, încasezi, dai rest, ajuți clienții la casă. Nivel de bază.'],
+'43-1011':['Șef de birou / supervizor administrativ','Coordonezi personalul de birou și procedurile. Cere experiență.'],
+'35-9021':['Spălător de vase','Speli vase, oale și tacâmuri (manual și la mașină), faci curat în bucătărie. Fără experiență, fizic mediu.'],
+'47-1011':['Șef de echipă în construcții','Conduci echipe pe șantier, organizezi lucrările, verifici calitatea și siguranța. Cere experiență în meserie.'],
+'43-6011':['Asistent executiv','Asiști directori: agendă, călătorii, rapoarte, corespondență. Engleză foarte bună.'],
+'47-2131':['Montator izolații','Montezi vată minerală, spumă sau plăci izolante în pereți, tavane, poduri. Fizic mediu, praf.'],
+'35-9011':['Ajutor de sală / ospătar ajutor','Strângi și aranjezi mesele, reumpli apă, ajuți ospătarii și barmanii. Nivel de bază.'],
+'45-1011':['Șef de echipă agricolă','Coordonezi muncitorii de la fermă sau seră și lucrezi alături de ei. Cere experiență.'],
+'43-5071':['Recepție-expediție mărfuri','Verifici marfa intrată și ieșită, facturi și avize, ții evidența stocului. Fizic ușor-mediu.'],
+'47-2031':['Dulgher / tâmplar construcții','Construiești structuri din lemn, cofraje, pereți, acoperișuri, scări. Cere experiență în meserie.'],
+'41-2031':['Vânzător în magazin','Ajuți clienții să aleagă, prezinți produse, aranjezi marfa. Engleză necesară.'],
+'39-2021':['Îngrijitor animale','Hrănești, speli și plimbi animale (cai, câini) la ferme, grajduri, pensiuni. Fizic mediu.'],
+'49-3023':['Mecanic auto','Diagnostichezi și repari mașini: frâne, motor, suspensie, schimburi de ulei. Cere experiență.'],
+'43-4051':['Reprezentant relații cu clienții','Răspunzi la apeluri și emailuri de la clienți, rezolvi probleme și comenzi. Engleză foarte bună.'],
+'49-9071':['Om de întreținere','Repari mici defecte la clădiri: instalații, electrice simple, zugrăveli, uși. Cere ceva experiență practică.'],
+'35-2011':['Bucătar fast-food','Gătești la grill sau friteuză după proceduri standard, rapid. Nivel de bază.'],
+'49-3041':['Mecanic utilaje agricole','Repari tractoare, combine și alte utilaje de fermă. Cere experiență.'],
+'49-9099':['Tehnician instalare / reparații','Montezi și repari echipamente diverse. De obicei cere experiență.'],
+'43-4171':['Recepționer','Primești vizitatori, răspunzi la telefon, programări. Engleză necesară.'],
+'51-3011':['Brutar','Pregătești aluaturi, coci pâine și produse de patiserie, de multe ori noaptea sau dimineața devreme.'],
+'49-1011':['Șef de echipă mecanici / tehnicieni','Coordonezi mecanicii și reparațiile. Cere experiență.'],
+'51-1011':['Șef de tură în producție','Coordonezi muncitorii de pe linie, ținte de producție și siguranță. Cere experiență.'],
+'47-2051':['Betonist / finisor beton','Torni, nivelezi și finisezi beton pentru fundații, plăci, trotuare. Afară, fizic greu.'],
+'35-2012':['Bucătar la cantină','Gătești în cantine de școli, spitale, fabrici, porții mari după meniu fix.'],
+'47-2171':['Fierar betonist','Montezi armătura de oțel pentru beton pe șantier. Fizic greu, afară.'],
+'51-3021':['Măcelar','Tai și porționezi carnea pentru vânzare, de obicei în magazin sau măcelărie.'],
+'51-3092':['Operator preparare alimente în fabrică','Amesteci ingrediente după rețetă și supraveghezi mașinile de producție alimentară.'],
+'51-9111':['Operator mașină de ambalare','Reglezi și supraveghezi mașinile care umplu și ambalează produsele.'],
+'53-3033':['Șofer autoutilitară / livrări','Livrezi colete sau marfă cu duba. Necesită permis valabil în SUA.'],
+'37-1011':['Șef echipă curățenie','Coordonezi personalul de curățenie dintr-un hotel sau clădire.'],
+'31-9092':['Asistent medical de cabinet','Ajuți medicul: pregătești pacienții, iei semne vitale, programări. Cere de obicei certificare.'],
+'31-9091':['Asistent dentar','Pregătești instrumentele și pacientul, ajuți medicul dentist. Cere de obicei certificare.'],
+'39-5012':['Coafor / frizer','Tunzi, vopsești, coafezi. Necesită licență locală.'],
+'47-2152':['Instalator țevi','Montezi și repari țevi de apă, gaz, încălzire. Cere experiență și uneori licență.'],
+'47-2111':['Electrician','Montezi și repari instalații electrice. Cere experiență și licență în SUA.'],
+'51-2022':['Asamblor echipamente electrice','Montezi componente electrice și electronice pe linie.'],
+'51-4081':['Operator mașini-unelte (CNC, prese)','Reglezi și operezi mașini care prelucrează metal sau plastic. Cere experiență.'],
+'49-9041':['Mecanic utilaje industriale','Repari și întreții mașinile dintr-o fabrică. Cere experiență.'],
+'43-4081':['Recepționer hotel','Faci check-in/check-out, rezervări, răspunzi oaspeților. Engleză bună.'],
+'35-3041':['Lucrător servire (cantină, spital)','Servești mâncarea în cantine, spitale sau cămine.'],
+'45-2021':['Crescător de animale','Te ocupi de împerecherea și creșterea animalelor (ex. cai de rasă). Cere experiență.']
+};
+const GRP={'11':'Funcție de conducere (manager). Cere experiență.','13':'Afaceri și finanțe. Cere de obicei facultate.','15':'IT. Cere de obicei facultate și experiență.','17':'Inginerie / tehnician. Cere studii tehnice.','19':'Științe. Cere studii superioare.','21':'Asistență socială. Cere studii.','23':'Juridic. Cere studii de specialitate.','25':'Educație / predare.','27':'Artă, design, media.','29':'Profesie medicală. Cere studii și licență în SUA.','31':'Îngrijire și asistență medicală de bază.','33':'Pază și protecție.','35':'Restaurante și alimentație.','37':'Curățenie și întreținere clădiri și spații verzi.','39':'Îngrijire personală și servicii.','41':'Vânzări.','43':'Birou și administrativ. Cere engleză bună.','45':'Agricultură, pescuit, silvicultură.','47':'Construcții.','49':'Instalare, întreținere, reparații.','51':'Producție în fabrică.','53':'Transport și manipulare mărfuri.'};
+const jobInfo=(k,t)=>JOBS[k]||[t,(GRP[String(k).slice(0,2)]||'')+' (Descriere generală pe domeniu.)'];
+
+const STOP=new Set(['AND','THE','OF','A','IN','TO','II','I','III','P','MTB','RTE','AN','FOR','WITH']);
+const tr=t=>{const w=String(t).toUpperCase().match(/[A-Z]+/g)||[];let k=0;const o=[];for(const x of w){if(STOP.has(x))continue;if(RO[x]){o.push(RO[x]);k++}else o.push(x.toLowerCase())}return k?o.reverse().join(' '):''};
+const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+const BASE=Date.UTC(2020,0,1);
+const DS={};let view=[],shown=0,sel=new Set([0,1]),sts=new Set([0,1]);
+const SN=['Aprobat','Aprobat, expirat','Respins','Retras'];
+const AP=['Se aplică fără studii (EB-3 Other Workers)','Cere 2+ ani experiență (EB-3 calificat)','Cere licență universitară'];
+let SL={};try{SL=JSON.parse(localStorage.getItem('eb3-sl')||'{}')||{}}catch(e){SL={}}
+const saveSL=()=>{try{localStorage.setItem('eb3-sl',JSON.stringify(SL))}catch(e){}};
+const money=n=>n?'$'+Math.round(n).toLocaleString('en-US'):'–';
+const day=d=>d?new Date(BASE+d*864e5).toLocaleDateString('ro-RO',{timeZone:'UTC'}):'–';
+const tc=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+
+async function get(name,label){
+ if(DS[name])return DS[name];
+ $('st').textContent=`Se încarcă ${label}…`;$('pb').style.width='5%';
+ const r=await fetch(name);if(!r.ok)throw new Error('HTTP '+r.status);
+ const tot=+r.headers.get('Content-Length')||0;const rd=r.body.getReader();const parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+  $('pb').style.width=tot?Math.min(95,got/tot*100)+'%':'60%';$('st').textContent=`Se încarcă ${label}… ${(got/1048576).toFixed(1)} MB`}
+ const d=JSON.parse(await new Blob(parts).text());
+ d.el=d.E.map(e=>e[0].toLowerCase());d.ro=d.T.map(tr);d.tl=d.T.map((t,i)=>t.toLowerCase()+' '+fold(d.ro[i]));d.ll=d.L.map(t=>t.toLowerCase());
+ DS[name]=d;$('pb').style.width='100%';return d;
+}
+function fill(){
+ const ss=new Set();for(const n in DS)for(const s of DS[n].S)if(s)ss.add(s);
+ const cur=$('sta').value;const arr=[...ss].sort();
+ $('sta').innerHTML='<option value="">Toate</option>'+arr.map(s=>`<option>${esc(s)}</option>`).join('');
+ $('sta').value=arr.includes(cur)?cur:'';
+}
+const keyOf=n=>String(n).toUpperCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
+function run(){
+ const q=fold($('q').value.trim()),typ=$('typ').value,st=$('sta').value,wm=+$('wmin').value||0,nm=+$('nmin').value||1;
+ const M=new Map();let nrow=0;const ws=[];const SC={},WS={},JG={};
+ const sets=[];if(DS['eb3.json'])sets.push(DS['eb3.json']);if(sel.has(2)&&DS['prof.json'])sets.push(DS['prof.json']);
+ for(const d of sets){
+  const si=st?d.S.indexOf(st):-1;
+  for(const r of d.R){
+   const [e,t,l,s,c,y,n,w,dd,ki]=r;const KK=d.K[ki]||['',''];
+   if(!sel.has(c))continue;
+   if(!sts.has(y))continue;
+   if(wm&&w<wm)continue;
+   const EE=d.E[e];if(typ==='d'&&EE[5])continue;if(typ==='s'&&!EE[5])continue;
+   if(q&&!(d.el[e].includes(q)||d.tl[t].includes(q)||d.ll[l].includes(q)))continue;
+   SC[d.S[s]]=(SC[d.S[s]]||0)+n;if(w&&sts.has(y)&&y<2)(WS[d.S[s]]||(WS[d.S[s]]=[])).push([w,n]);
+   if(st&&s!==si)continue;
+   if(y<2){const g=JG[KK[0]]||(JG[KK[0]]={k:KK[0],t:KK[1],n:0,ws:[]});g.n+=n;if(w)g.ws.push([w,n])}
+   nrow+=n;if(w)ws.push([w,n]);
+   const E=d.E[e];const k=keyOf(E[0]);
+   let o=M.get(k);
+   if(!o){o={key:k,name:E[0],phone:E[1],email:E[2],naics:E[3],size:E[4],staff:E[5],mask:E[6],rate:E[7],days:E[8],score:E[9],asum:0,n:0,ti:new Map(),ci:new Map(),wsum:0,wn:0,last:0,cats:[0,0,0],pos:[]};M.set(k,o)}
+   o.n+=n;o.ti.set(d.T[t],(o.ti.get(d.T[t])||0)+n);
+   const loc=[d.L[l],d.S[s]].filter(Boolean).join(', ');if(loc)o.ci.set(loc,(o.ci.get(loc)||0)+n);
+   if(w){o.wsum+=w*n;o.wn+=n;o.asum+=adj(w,d.S[s])*n}if(dd>o.last)o.last=dd;o.cats[c]+=n;o.pos.push([d.T[t],loc,y,w,n,c,dd,d.ro[t],d.S[s],KK]);if(E[9]>o.score){o.score=E[9];o.mask=E[6];o.rate=E[7];o.days=E[8]}
+  }
+ }
+ view=[...M.values()].filter(o=>o.n>=nm);
+ const so=$('sort').value;
+ view.sort(so==='sc'?(a,b)=>b.score-a.score||b.n-a.n:so==='aj'?(a,b)=>(b.wn?b.asum/b.wn:0)-(a.wn?a.asum/a.wn:0):so==='d'?(a,b)=>b.last-a.last:so==='w'?(a,b)=>(b.wn?b.wsum/b.wn:0)-(a.wn?a.wsum/a.wn:0):so==='a'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.n-a.n);
+ ws.sort((a,b)=>a[0]-b[0]);let half=ws.reduce((s,x)=>s+x[1],0)/2,med=0;for(const [w,n] of ws){half-=n;if(half<=0){med=w;break}}
+ $('k1').textContent=nrow.toLocaleString('ro-RO');$('k2').textContent=view.length.toLocaleString('ro-RO');$('k3').textContent=money(med);
+ drawUS(SC);REP=WS;drawRep();drawJobs(JG);
+ shown=0;$('out').innerHTML=view.length?'<div class="cards" id="cards"></div>':'<div class="empty">Nicio firmă pentru filtrele alese.</div>';
+ more();
+}
+const top=(m,k)=>[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,k);
+function card(o,i){
+ const avg=o.wn?o.wsum/o.wn:0;
+ const ps=o.pos.sort((a,b)=>b[4]-a[4]||b[6]-a[6]);
+ const pl=ps.slice(0,6).map(([t,l,s,w,n,c,dd,ro,st,KK])=>`<li><b>${esc(tc(t))}${n>1?' <span class="m">×'+n+'</span>':''}${ro?'<br><span class="m" style="font-weight:400">≈ '+esc(ro)+'</span>':''}</b><span class="w">${money(w)}<span class="m">/an</span>${RPP[st]&&w?'<br><span class="m" style="font-weight:400;font-size:12px">≈'+money(adj(w,st))+' ajustat</span>':''}</span><span class="x"><span class="s${s}">${SN[s]}</span><span>${esc(tc(l).replace(/, (\w\w)$/i,(m,x)=>', '+x.toUpperCase()))}</span><span>${CL[c]}</span></span>${KK[0]?(()=>{const [nm,ds]=jobInfo(KK[0],KK[1]);return `<details class="jd"><summary>Ce faci: ${esc(nm)}</summary><p>${esc(ds)}</p></details>`})():''}</li>`).join('');
+ const best=o.cats[0]?0:o.cats[1]?1:2;
+ const loc=ps[0]?.[1]||'';const nm=o.name;
+ return `<article class="c"><div class="hd"><h3>${esc(nm)}</h3><div class="n">${o.n}<small> cereri</small></div></div>
+ <div class="tg"><span class="ap ${best===0?'y':''}">${AP[best]}</span></div>
+ <div class="tg"><span class="${o.score>=70?'ow':''}">Scor ${o.score} · ${o.score>=70?'foarte bun':o.score>=50?'bun':'slab'}</span><span>Sponsor: ${[[1,'2024'],[2,'2025'],[4,'2026']].filter(([b])=>o.mask&b).map(x=>x[1]).join(', ')||'2026'}</span><span>Aprobări ${o.rate}%</span>${o.days?`<span>PERM ~${Math.round(o.days/30.4)} luni</span>`:''}${o.staff?'<span style="background:var(--warn);color:#fff">Firmă de staffing</span>':'<span>Angajator direct</span>'}</div>
+ <ul class="pos">${pl}</ul>
+ ${ps.length>6?`<div class="m">+ încă ${ps.length-6} poziții</div>`:''}
+ <div class="m">Salariu mediu ${money(avg)}/an${o.wn?' (≈'+money(o.asum/o.wn)+' ajustat la costul vieții)':''} · ultima decizie ${day(o.last)}${o.size?' · '+esc(o.size)+' angajați':''}</div>
+ ${o.phone?`<div class="m">Tel: ${esc(o.phone)}</div>`:''}
+ ${o.email?`<div class="ce"><span>${esc(o.email)}</span><button data-ce="${i}">Copiază email</button></div>`:''}
+ <div class="ln">
+ <a href="https://www.google.com/search?q=${enc('"'+nm+'" careers jobs')}">Cariere</a>
+ <a href="https://www.indeed.com/jobs?q=${enc(nm)}&l=${enc(loc)}">Indeed</a>
+ <a href="https://www.linkedin.com/jobs/search/?keywords=${enc(nm)}">LinkedIn</a>
+ <button data-e="${i}">Email</button>
+ <button data-s="${i}" class="${SL[o.key]?'on':''}">${SL[o.key]?'✓ În listă':'+ Listă'}</button>
+ </div></article>`;
+}
+function more(){
+ const c=$('cards');if(!c){$('more').hidden=true;return}
+ const next=view.slice(shown,shown+30);
+ c.insertAdjacentHTML('beforeend',next.map((o,j)=>card(o,shown+j)).join(''));
+ shown+=next.length;$('more').hidden=shown>=view.length;
+}
+$('more').onclick=more;
+$('out').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.s!==undefined){
+  const o=view[+b.dataset.s];
+  if(SL[o.key])delete SL[o.key];
+  else SL[o.key]={name:o.name,n:o.n,titles:o.pos.slice(0,3).map(p=>tc(p[0])+' '+money(p[3])+'/an ('+SN[p[2]]+')').join('; '),loc:top(o.ci,2).map(x=>tc(x[0])).join('; '),phone:o.phone,email:o.email};
+  saveSL();b.classList.toggle('on',!!SL[o.key]);b.textContent=SL[o.key]?'✓ În listă':'+ Listă';drawSL();
+ }
+ if(b.dataset.ce!==undefined){const o=view[+b.dataset.ce];navigator.clipboard.writeText(o.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat – selectează manual'})}
+ if(b.dataset.e!==undefined){
+  const o=view[+b.dataset.e];fillTpl(o.name,tc(top(o.ti,1)[0]?.[0]||''),tc(top(o.ci,1)[0]?.[0]||''));
+  $('tpl').scrollIntoView({behavior:'smooth',block:'center'});
+ }
+});
+function drawSL(){
+ const v=Object.values(SL);$('k4').textContent=v.length;
+ $('slist').innerHTML=v.length?'<ul>'+v.map(s=>`<li><b>${esc(s.name)}</b> (${s.n}) — ${esc(s.titles)} — ${esc(s.loc)}${s.phone?' — '+esc(s.phone):''}${s.email?' — '+esc(s.email):''}</li>`).join('')+'</ul>':'Apasă „+ Listă” pe o firmă ca s-o salvezi aici.';
+}
+function fillTpl(emp,job,loc){
+ $('tpl').value=`Subject: EB-3 sponsorship – application for ${job||'[position]'}${loc?' ('+loc+')':''}
+
+Dear Hiring / HR Team at ${emp||'[Company]'},
+
+My name is [Your name], and I am writing from Romania to apply for the ${job||'[position]'} position${loc?' in '+loc:''}. I saw in the U.S. Department of Labor public PERM data that your company has sponsored workers for permanent residence through the EB-3 program, and I would like to be considered for a sponsored position.
+
+About me:
+- [Age, current job, years of relevant experience]
+- [Skills relevant to the role, e.g. food production, cleaning, construction, care work]
+- English level: [basic / intermediate / fluent]
+- Available to relocate anywhere in the U.S. and commit long-term
+
+I understand the EB-3 process and timelines and am ready to provide my CV, references and documents. I am not working with a recruitment agency.
+
+Could you tell me whether you are currently accepting applicants for EB-3 sponsorship, and the best way to apply?
+
+Thank you for your time.
+
+Best regards,
+[Your name]
+[Phone / WhatsApp]
+[Email]`;
+}
+fillTpl('','','');drawSL();
+function copy(txt){
+ navigator.clipboard.writeText(txt).then(()=>{$('cpmsg').textContent='Copiat.'},()=>{$('cpmsg').textContent='Copierea a fost blocată; selectează textul manual.'});
+}
+$('cptpl').onclick=()=>copy($('tpl').value);
+$('cpcsv').onclick=()=>{
+ const v=Object.values(SL);const qq=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ copy(['Firma,Cereri,Joburi,Locatii,Telefon,Email',...v.map(s=>[s.name,s.n,s.titles,s.loc,s.phone,s.email].map(qq).join(','))].join('\n'));
+};
+$('cpem').onclick=()=>{const v=Object.values(SL).map(s=>s.email).filter(Boolean);copy(v.length?v.join(', '):'');if(!v.length)$('cpmsg').textContent='Nicio adresă în listă.'};
+$('clr').onclick=()=>{SL={};saveSL();drawSL();run()};
+function ok(){const n=Object.values(DS).reduce((s,d)=>s+d.R.reduce((a,r)=>a+r[6],0),0);$('st').textContent=`Date DOL încărcate: ${n.toLocaleString('ro-RO')} cereri PERM din anul fiscal 2026 (oct. 2025 – sep. 2026).`}
+for(const b of $('cats').querySelectorAll('button'))b.onclick=async()=>{
+ const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);b.setAttribute('aria-pressed',sel.has(c));
+ if(c===2&&sel.has(2)&&!DS['prof.json']){try{await get('prof.json','datele pentru profesioniști (≈2,5 MB)');fill();ok()}catch(e){$('st').textContent='Nu s-au putut încărca datele pentru profesioniști.'}}
+ run();
+};
+for(const b of $('stats').querySelectorAll('button'))b.onclick=()=>{const s=+b.dataset.s;sts.has(s)?sts.delete(s):sts.add(s);b.setAttribute('aria-pressed',sts.has(s));run()};
+let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(run,250)};
+$('q').oninput=later;$('wmin').oninput=later;$('nmin').oninput=later;
+for(const id of ['sta','sort','typ'])$(id).onchange=run;
+
+let REP={};
+function drawJobs(JG){
+ const a=Object.values(JG).sort((x,y)=>y.n-x.n).slice(0,30);
+ $('jobs').innerHTML=a.length?a.map(g=>{const [nm,ds]=jobInfo(g.k,g.t);return `<details class="jg"><summary><b>${esc(nm)}</b><span class="m">${g.n.toLocaleString('ro-RO')} poziții · median ${money(wmed(g.ws))}/an</span></summary><p>${esc(ds)}</p><p class="m">Denumire oficială: ${esc(g.t)} (SOC ${esc(g.k)})</p></details>`}).join(''):'<div class="empty">Nicio poziție aprobată pentru filtrele alese.</div>';
+}
+const wmed=a=>{a=a.slice().sort((x,y)=>x[0]-y[0]);let h=a.reduce((s,x)=>s+x[1],0)/2;for(const [w,n] of a){h-=n;if(h<=0)return w}return 0};
+function drawRep(){
+ const rows=Object.entries(REP).filter(([s])=>RPP[s]).map(([s,a])=>{const n=a.reduce((t,x)=>t+x[1],0),m=wmed(a);return{s,n,m,c:RPP[s],a:m*100/RPP[s]}});
+ const k=$('rsort').value;rows.sort(k==='n'?(x,y)=>y.n-x.n:k==='w'?(x,y)=>y.m-x.m:k==='c'?(x,y)=>x.c-y.c:(x,y)=>(y.n>=50)-(x.n>=50)||y.a-x.a);
+ const mx=Math.max(1,...rows.map(r=>r.a));
+ $('rep').innerHTML=rows.length?rows.map((r,i)=>`<div class="rr${r.n<50?' few':''}"><b>${r.s}</b><span class="m">${r.n.toLocaleString('ro-RO')} poziții</span><span class="v">${money(r.a)}</span><span class="br"><i style="width:${(r.a/mx*100).toFixed(1)}%"></i></span><span class="d">median ${money(r.m)}/an · cost viață ${r.c} (${r.c>=100?'+':''}${(r.c-100).toFixed(1)}%)</span></div>`).join(''):'<div class="empty">Nicio poziție aprobată pentru filtrele alese.</div>';
+}
+$('rsort').onchange=drawRep;
+function drawUS(SC){
+ const mx=Math.max(1,...Object.values(SC));const cur=$('sta').value;
+ $('usmap').innerHTML=TILE.map(([s,c,r])=>{const n=SC[s]||0;const p=n?Math.round(15+85*Math.log(n+1)/Math.log(mx+1)):0;
+  return `<button data-st="${s}" class="${cur===s?'on':''}" style="grid-column:${c+1};grid-row:${r+1};background:${n?`color-mix(in srgb,var(--co) ${p}%,var(--zone))`:'var(--zone)'};color:${p>50?'#fff':'var(--ink)'}" aria-label="${s}: ${n} poziții">${s}<small>${n>999?(n/1000).toFixed(1)+'k':n}</small></button>`}).join('');
+}
+$('usmap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.st;const sel=$('sta');
+ if(![...sel.options].some(o=>o.value===s))return;sel.value=sel.value===s?'':s;run()});
+const CDEF=[['2022-06-01',10.8],['2024-06-15',15]];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function calcDef(){const c=+$('cc').value;$('ccut').value=CDEF[c][0];$('crate').value=CDEF[c][1];calc()}
+function calc(){
+ const pd=$('cpd').value,cut=$('ccut').value,rate=+$('crate').value;
+ if(!pd||!cut||!rate){$('cout').textContent='Completează câmpurile.';return}
+ const now=new Date();now.setHours(0,0,0,0);const P=pdate(pd),K=pdate(cut);
+ const gap=(P-K)/(864e5*30.44);
+ const yrs=Math.max(0,gap/rate);const V=new Date(now.getTime()+yrs*365.25*864e5);
+ const perm=441;const permEnd=new Date(P.getTime()+perm*864e5);
+ const fin=V<permEnd?permEnd:V;
+ const tot=(fin-P)/(365.25*864e5);
+ const mo=fin.toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
+ const a=Math.min(100,perm/365.25/tot*100);
+ $('cout').innerHTML=`<span>Viză estimată</span><b>${gap<=0?'Data ta e deja curentă':'≈ '+esc(mo)}</b>
+ <div>≈ ${tot.toFixed(1)} ani de la depunerea PERM. Coada: ${Math.max(0,gap).toFixed(0)} luni de recuperat la ${rate} luni/an.</div>
+ <div class="tl"><i style="width:${a}%;background:#fff"></i><i style="width:${100-a}%;background:#ffffff88"></i></div>
+ <div class="lg"><span>■ PERM ~15 luni (mediana 2026)</span><span>■ I-140 + așteptare în coadă</span></div>`;
+}
+$('cpd').value=iso(new Date());$('cc').onchange=calcDef;for(const id of ['cpd','ccut','crate'])$(id).oninput=calc;calcDef();
+
+get('eb3.json','datele DOL 2026 (≈0,7 MB)').then(()=>{fill();ok();run()}).catch(e=>{$('st').textContent='Nu s-au putut încărca datele: '+e.message+'. Reîncarcă pagina.'});
+}
+</script>
+</body>
+</html>
