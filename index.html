@@ -40,6 +40,12 @@ section>.w>p.m{margin:6px 0 14px}
 
 .sbar{position:sticky;top:0;z-index:20;background:#0c0c0ee6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 0;border-bottom:1px solid var(--line)}
 .sbar .w{display:flex;gap:8px}
+.sbar .seg{margin-bottom:8px;gap:6px}
+.seg button{flex:1;min-height:40px;border-radius:99px;background:var(--card);font-weight:600;font-size:14px}
+.seg button[aria-selected=true]{background:var(--co);color:var(--on);border-color:var(--co)}
+body.h2b #firme,body.h2b #harta,body.h2b #ghid,body.h2b #viza,body.h2b #fbtn,body.h2b #drawer{display:none!important}
+body:not(.h2b) #h2b{display:none}
+.new{background:var(--co)!important;color:var(--on)!important;font-weight:700}
 .sbar input{flex:1;background:var(--card)}
 .sbar button{flex:none;background:var(--card);font-weight:600}
 .sbar button[aria-expanded=true]{background:var(--co);color:var(--on);border-color:var(--co)}
@@ -154,7 +160,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <div class="bar"><i id="pb"></i></div>
 </div></header>
 
-<div class="sbar"><div class="w">
+<div class="sbar"><div class="w seg" role="tablist" aria-label="Tip viză"><button id="mEB3" role="tab" aria-selected="true">EB-3 · green card</button><button id="mH2B" role="tab" aria-selected="false">H-2B · sezonier</button></div><div class="w">
 <input id="q" type="search" placeholder="Caută: carne, menajeră, Texas, Tyson…" aria-label="Caută">
 <button id="fbtn" aria-expanded="false" aria-controls="drawer">Filtre</button>
 </div>
@@ -188,6 +194,24 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 </div>
 <div id="out"><div class="empty">Se încarcă…</div></div>
 <button id="more" hidden>Arată mai multe firme</button>
+</div></section>
+
+<section id="h2b"><div class="w">
+<h2>Joburi H-2B deschise acum</h2>
+<p class="m" id="hmeta">Se încarcă…</p>
+<div class="fg">
+<label>Stat<select id="hsta"><option value="">Toate</option></select></label>
+<label>Sortare<select id="hsort"><option value="n">Cele mai noi</option><option value="w">Salariu</option><option value="s">Începe cel mai curând</option><option value="k">Nr. locuri</option></select></label>
+<label>Salariu minim / oră<input id="hmin" type="number" inputmode="decimal" placeholder="$15"></label>
+</div>
+<div class="chips" style="margin-top:10px">
+<button id="hnew" aria-pressed="false">Doar noi (7 zile)</button>
+<button id="hhouse" aria-pressed="false">Cu cazare</button>
+<button id="hmail" aria-pressed="false">Cu email</button>
+</div>
+<div class="kpi"><div><b id="hk1">–</b><span>joburi</span></div><div><b id="hk2">–</b><span>locuri</span></div><div><b id="hk3">–</b><span>noi (7 zile)</span></div></div>
+<div id="hout"></div>
+<button id="hmore" hidden>Arată mai multe</button>
 </div></section>
 
 <section id="harta"><div class="w">
@@ -237,13 +261,14 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <div><h3>Cum funcționează</h3><p>Firma îți face oferta, depune PERM la DOL, apoi I-140 la USCIS. Când data ta devine „curentă” în Visa Bulletin, faci interviul la ambasada din București.</p></div>
 <div><h3>Coada e lungă la necalificat</h3><p>Visa Bulletin decembrie 2026: EB-3 Other Workers, restul lumii, dată finală 1 iunie 2022. Calificat: 15 iunie 2024.</p></div>
 <div><h3>PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea. Tu plătești doar taxele tale: viză, medical, traduceri.</p></div>
+<div><h3>H-2B pe scurt</h3><p>Viză temporară pentru muncă sezonieră necalificată (hoteluri, amenajări, restaurante, procesare pește). Jobul are dată de început și de sfârșit, apoi te întorci. România e pe lista țărilor eligibile. Angajatorul plătește recrutarea; nu plăti taxe de plasare. Lista se actualizează zilnic din SeasonalJobs.dol.gov.</p></div>
 <div class="r"><h3>Semne de țeapă</h3><p>Bani pentru „loc garantat”, fără numele firmei, fără număr de caz PERM. Caută firma aici înainte să plătești ceva.</p></div>
 </div>
-<p class="fine">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. „Cum aplici” e estimat automat din email și mărimea firmei (500+ angajați = firmă mare), nu verificat firmă cu firmă. Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
+<p class="fine">Date EB-3: <span id="permlab">DOL PERM Disclosure FY2026 Q4</span>, se actualizează automat când DOL publică un trimestru nou. Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. „Cum aplici” e estimat automat din email și mărimea firmei (500+ angajați = firmă mare), nu verificat firmă cu firmă. Surse: <a href="https://seasonaljobs.dol.gov/feeds">SeasonalJobs.dol.gov (H-2B, zilnic)</a> · <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
 </div></section>
 
 <nav class="bn" aria-label="Secțiuni"><div>
-<a href="#firme" class="on"><svg viewBox="0 0 24 24"><path d="M3 21V8l6-4 6 4v13M15 21V11h6v10M3 21h18M7 10h4M7 14h4M7 18h4"/></svg>Firme</a>
+<a href="#firme" class="on" id="nav1"><svg viewBox="0 0 24 24"><path d="M3 21V8l6-4 6 4v13M15 21V11h6v10M3 21h18M7 10h4M7 14h4M7 18h4"/></svg>Firme</a>
 <a href="#harta"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Hartă</a>
 <a href="#ghid"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16"/></svg>Joburi</a>
 <a href="#viza"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Viză</a>
@@ -498,14 +523,14 @@ $('cpcsv').onclick=()=>{
 };
 $('cpem').onclick=()=>{const v=Object.values(SL).map(s=>s.email).filter(Boolean);copy(v.length?v.join(', '):'');if(!v.length)$('cpmsg').textContent='Nicio adresă în listă.'};
 $('clr').onclick=()=>{SL={};saveSL();drawSL();run()};
-function ok(){const n=Object.values(DS).reduce((s,d)=>s+d.R.reduce((a,r)=>a+r[6],0),0);$('st').textContent=`${n.toLocaleString('ro-RO')} cereri PERM din 2026 (oct. 2025 – sep. 2026)`;setTimeout(()=>{$('pb').parentNode.style.opacity=0},600)}
+function ok(){const n=Object.values(DS).reduce((s,d)=>s+d.R.reduce((a,r)=>a+r[6],0),0);const mt=(DS['eb3.json']||{}).meta;if(mt&&mt.label)$('permlab').textContent='DOL PERM Disclosure '+mt.label;$('st').textContent=mt?`${n.toLocaleString('ro-RO')} cereri PERM ${mt.label} (${dRO(mt.from)} – ${dRO(mt.to)})`:`${n.toLocaleString('ro-RO')} cereri PERM din 2026 (oct. 2025 – sep. 2026)`;setTimeout(()=>{$('pb').parentNode.style.opacity=0},600)}
 for(const b of $('cats').querySelectorAll('button'))b.onclick=async()=>{
  const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);b.setAttribute('aria-pressed',sel.has(c));
  if(c===2&&sel.has(2)&&!DS['prof.json']){try{await get('prof.json','datele pentru profesioniști (≈2,5 MB)');fill();ok()}catch(e){$('st').textContent='Nu s-au putut încărca datele pentru profesioniști.'}}
  run();
 };
 for(const b of $('stats').querySelectorAll('button'))b.onclick=()=>{const s=+b.dataset.s;sts.has(s)?sts.delete(s):sts.add(s);b.setAttribute('aria-pressed',sts.has(s));run()};
-let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(run,250)};
+let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(()=>MODE==='h2b'?runH():run(),250)};
 $('q').oninput=later;$('wmin').oninput=later;$('nmin').oninput=later;
 for(const id of ['sta','sort','typ','how'])$(id).onchange=run;
 
@@ -550,6 +575,61 @@ function calc(){
  <div class="lg"><span><i style="color:var(--mut);font-style:normal">■</i> PERM ~15 luni (mediana 2026)</span><span><i style="color:var(--co);font-style:normal">■</i> I-140 + așteptare în coadă</span></div>`;
 }
 $('cpd').value=iso(new Date());$('cc').onchange=calcDef;for(const id of ['cpd','ccut','crate'])$(id).oninput=calc;calcDef();
+
+
+// ---------- H-2B ----------
+let HJ=null,hview=[],hshown=0,hf={new:false,house:false,mail:false};
+const isoToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dRO=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short',year:'numeric'}):'–';
+const daysAgo=s=>s?Math.round((Date.now()-new Date(s+'T00:00:00'))/864e5):999;
+const hourly=j=>!j.wage?0:/hour/i.test(j.per||'')?j.wage:/week/i.test(j.per||'')?j.wage/(j.hours||40):/month/i.test(j.per||'')?j.wage*12/2080:/year/i.test(j.per||'')?j.wage/2080:j.wage;
+async function loadH2B(){
+ if(HJ)return;
+ try{const r=await fetch('h2b.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);HJ=await r.json()}
+ catch(e){$('hmeta').textContent='Datele H-2B nu sunt încă disponibile (prima actualizare automată rulează zilnic).';HJ={jobs:[],meta:{}};return}
+ const ss=[...new Set(HJ.jobs.map(j=>j.state).filter(Boolean))].sort();
+ $('hsta').innerHTML='<option value="">Toate</option>'+ss.map(s=>`<option>${esc(s)}</option>`).join('');
+ const m=HJ.meta||{};$('hmeta').textContent=`Actualizat ${m.feedDate?dRO(m.feedDate):'–'} din SeasonalJobs.dol.gov · doar joburi care nu s-au terminat încă.`;
+}
+function runH(){
+ if(!HJ)return;
+ const q=fold($('q').value.trim()),st=$('hsta').value,mn=+$('hmin').value||0,t=isoToday();
+ hview=HJ.jobs.filter(j=>(!st||j.state===st)&&(!mn||hourly(j)>=mn)&&(!hf.new||daysAgo(j.seen)<=7)&&(!hf.house||j.housing)&&(!hf.mail||j.email)&&(!q||fold([j.title,j.occ,j.employer,j.city,j.state,tr(j.title||'')].join(' ')).includes(q)));
+ const so=$('hsort').value;
+ hview.sort(so==='w'?(a,b)=>hourly(b)-hourly(a):so==='s'?(a,b)=>(a.start||'9')<(b.start||'9')?-1:1:so==='k'?(a,b)=>(b.workers||0)-(a.workers||0):(a,b)=>(b.seen||'').localeCompare(a.seen||'')||(b.accepted||'').localeCompare(a.accepted||''));
+ $('hk1').textContent=hview.length.toLocaleString('ro-RO');$('hk2').textContent=hview.reduce((s,j)=>s+(j.workers||0),0).toLocaleString('ro-RO');$('hk3').textContent=hview.filter(j=>daysAgo(j.seen)<=7).length.toLocaleString('ro-RO');
+ hshown=0;$('hout').innerHTML=hview.length?'<div class="cards" id="hcards"></div>':'<div class="empty">Niciun job pentru filtrele alese.</div>';hmore();
+}
+function hcard(j,i){
+ const soc=String(j.soc||'').slice(0,7);const info=soc?jobInfo(soc,j.occ||''):null;const ro=tr(j.title||'');
+ const w=hourly(j);const k='H2B:'+j.id;
+ return `<article class="c"><div class="hd"><h3>${esc(tc(j.title||'Job'))}${ro?`<br><span class="m" style="font-weight:400;font-size:14px">≈ ${esc(ro)}</span>`:''}</h3><div class="n">${w?'$'+w.toFixed(2):'–'}<small>pe oră</small></div></div>
+ <div class="tg">${daysAgo(j.seen)<=7?'<span class="new">NOU</span>':''}<span>${esc(j.employer||'')}</span><span>${esc(tc(j.city||''))}${j.state?', '+esc(j.state):''}</span><span>${j.workers||'?'} locuri</span>${j.housing?'<span class="ow">Cazare oferită</span>':''}</div>
+ <div class="m">Perioada: ${dRO(j.start)} → ${dRO(j.end)}${w?` · ≈ ${money(w*(j.hours||40)*52)}/an la normă întreagă`:''}${j.exp?` · cere ${j.exp} luni experiență`:' · fără experiență cerută'}</div>
+ ${info&&info[1]?`<details class="jd"><summary>Ce faci: ${esc(info[0])}</summary><p>${esc(info[1])}</p></details>`:''}
+ ${j.duties?`<details class="jd"><summary>Descriere (engleză)</summary><p>${esc(j.duties)}</p></details>`:''}
+ ${j.phone?`<div class="m">Tel: ${esc(j.phone)}</div>`:''}
+ ${j.email?`<div class="ce"><span>${esc(j.email)}</span><button data-hce="${i}">Copiază email</button></div>`:''}
+ <div class="ln">
+ ${j.url?`<a href="${esc(/^https?:/i.test(j.url)?j.url:'https://'+j.url)}">Aplică online</a>`:''}
+ <a href="https://seasonaljobs.dol.gov/jobs/${enc(j.id)}">Pe DOL</a>
+ <a href="https://www.google.com/search?q=${enc('"'+(j.employer||'')+'" '+(j.city||'')+' jobs')}">Caută firma</a>
+ <button data-hs="${i}" class="${SL[k]?'on':''}">${SL[k]?'✓ În listă':'+ Listă'}</button>
+ </div><div class="m" style="font-size:12px">Caz ${esc(j.id)} · acceptat de DOL ${dRO(j.accepted)}</div></article>`;
+}
+function hmore(){const c=$('hcards');if(!c){$('hmore').hidden=true;return}const n=hview.slice(hshown,hshown+30);c.insertAdjacentHTML('beforeend',n.map((j,x)=>hcard(j,hshown+x)).join(''));hshown+=n.length;$('hmore').hidden=hshown>=hview.length}
+$('hmore').onclick=hmore;
+$('hout').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.hce!==undefined){const j=hview[+b.dataset.hce];navigator.clipboard.writeText(j.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat'})}
+ if(b.dataset.hs!==undefined){const j=hview[+b.dataset.hs],k='H2B:'+j.id;if(SL[k])delete SL[k];else SL[k]={name:'H-2B · '+(j.employer||''),n:j.workers||0,titles:tc(j.title||'')+' $'+hourly(j).toFixed(2)+'/oră',loc:tc(j.city||'')+', '+(j.state||''),phone:j.phone||'',email:j.email||''};saveSL();b.classList.toggle('on',!!SL[k]);b.textContent=SL[k]?'✓ În listă':'+ Listă';drawSL()}});
+for(const id of ['hnew','hhouse','hmail'])$(id).onclick=()=>{const k=id.slice(1);hf[k]=!hf[k];$(id).setAttribute('aria-pressed',hf[k]);runH()};
+for(const id of ['hsta','hsort'])$(id).onchange=runH;$('hmin').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(runH,250)};
+let MODE='eb3';
+async function setMode(m){MODE=m;document.body.classList.toggle('h2b',m==='h2b');$('mEB3').setAttribute('aria-selected',m==='eb3');$('mH2B').setAttribute('aria-selected',m==='h2b');
+ $('nav1').setAttribute('href',m==='h2b'?'#h2b':'#firme');try{localStorage.setItem('eb3-mode',m)}catch(e){}
+ if(m==='h2b'){await loadH2B();runH()}}
+$('mEB3').onclick=()=>setMode('eb3');$('mH2B').onclick=()=>setMode('h2b');
+{let m='eb3';try{m=localStorage.getItem('eb3-mode')||'eb3'}catch(e){}if(location.hash==='#h2b')m='h2b';setMode(m)}
 
 get('eb3.json','datele DOL 2026 (≈0,7 MB)').then(()=>{fill();ok();run()}).catch(e=>{$('st').textContent='Nu s-au putut încărca datele: '+e.message+'. Reîncarcă pagina.'});
 }

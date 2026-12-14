@@ -74,13 +74,14 @@ def job(r, today):
         "per": clean(r.get("wagePer")),
         "exp": int(num(r.get("jobMinexpmonths")) or 0),
         "edu": clean(r.get("jobMinedu")),
-        "housing": bool(r.get("recIsLodging")),
+        "housing": str(r.get("recIsLodging")).strip().upper() in ("TRUE", "1", "Y", "YES"),
+        "housingRaw": clean(str(r.get("recIsLodging"))) if r.get("recIsLodging") is not None else None,
         "accepted": (clean(r.get("dateAcceptanceLtrIssued")) or "")[:10] or None,
         "email": clean(r.get("recApplyEmail")),
         "phone": clean(r.get("recApplyPhone")),
         "url": clean(r.get("recApplyUrl")),
         "duties": short(r.get("jobDuties"), 500),
-        "seen": today,
+        "seen": min(today, (clean(r.get("dateAcceptanceLtrIssued")) or today)[:10]),
     }
 
 
@@ -118,14 +119,14 @@ def main():
         if not j["id"]:
             continue
         if j["id"] in old:
-            j["seen"] = old[j["id"]].get("seen", t)
+            j["seen"] = min(old[j["id"]].get("seen", t), j["seen"])
         else:
             new += 1
         old[j["id"]] = j
     jobs = [j for j in old.values() if (j.get("end") or "9999") >= t]
     jobs.sort(key=lambda j: (j.get("seen") or "", j.get("accepted") or ""), reverse=True)
     meta = {"feedDate": feed_date, "built": D.datetime.now(D.timezone.utc).isoformat(timespec="seconds"),
-            "source": "https://seasonaljobs.dol.gov/feeds", "count": len(jobs), "newToday": new,
+            "source": "https://seasonaljobs.dol.gov/feeds", "count": len(jobs), "newToday": sum(1 for j in jobs if j.get("seen") == t), "added": new,
             "workers": sum(j.get("workers") or 0 for j in jobs)}
     OUT.write_text(json.dumps({"meta": meta, "jobs": jobs}, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps(meta))
