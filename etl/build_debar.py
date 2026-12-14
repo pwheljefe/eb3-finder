@@ -52,6 +52,11 @@ def main():
             out.append({"name": name, "key": key(name), "loc": c[il] if il is not None and il < len(c) else "",
                         "end": end.isoformat() if end else None, "program": prog})
     if not out:
+        txt = soup.get_text(" ", strip=True)
+        i = txt.find("Debarment List")
+        print("DEBUG len", len(html), "tables", len(soup.find_all("table")), "title", soup.title.string if soup.title else None, file=sys.stderr)
+        print("DEBUG text:", txt[max(0, i - 200): i + 1500], file=sys.stderr)
+        print("DEBUG links:", [a.get("href") for a in soup.find_all("a") if a.get("href") and ("debar" in a.get("href").lower() or a.get("href").lower().endswith((".pdf", ".xlsx")))][:40], file=sys.stderr)
         sys.exit("no debarment rows parsed")
     (ROOT / "debarred.json").write_text(json.dumps({"source": URL, "built": today.isoformat(), "items": out}, ensure_ascii=False, separators=(",", ":")))
     print(len(out), "active debarments")
