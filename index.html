@@ -2,238 +2,250 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Căutare angajatori EB-3</title>
-<meta name="claude:search" content="Unealtă cu datele publice PERM ale Departamentului Muncii din SUA care listează angajatorii care sponsorizează green card EB-3, grupați pe firmă, cu filtre pe categorie, stat, salariu și firme care au angajat români. Filtrezi, salvezi o listă scurtă și deschizi căutări de joburi pentru fiecare firmă. Aspect de fișă tehnică, bandă albastră, carduri dense.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EB-3 Finder</title>
+<meta name="claude:search" content="Aplicație de telefon cu datele publice PERM ale Departamentului Muncii din SUA, care listează angajatorii ce sponsorizează green card EB-3, cu status, salariu anual, scor de șanse, descrieri de joburi în română, hartă pe state, raport cost al vieții și calculator de viză. Temă neagră cu accent verde mentă, carduri rotunjite și bară de navigare jos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#4a5068,#9aa2bd);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d3dbf5,#25305a);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0b7a3e,#5fd28f);--warn:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-a{color:var(--co2)}
-.w{max-width:1240px;margin:0 auto;padding:0 16px}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
-button.p{background:var(--co);color:#fff;border-color:var(--co)}
-:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#0c0c0e;--card:#151518;--zone:#1d1d22;--line:#2a2a31;--ink:#f3f2ef;--mut:#9b9aa4;--co:#8fe3b8;--co2:#8fe3b8;--on:#0c0c0e;--ok:#8fe3b8;--warn:#ff8f7f;--r:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.12;margin:0;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:800}
+a{color:var(--co)}
+.w{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--zone);cursor:pointer}
+button.p{background:var(--co);color:var(--on);border-color:var(--co);font-weight:600}
+input,select{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--zone);width:100%}
+:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+.m{color:var(--mut);font-size:14px}
+section{padding:28px 0}
+section>.w>p.m{margin:6px 0 14px}
+.empty{padding:28px;text-align:center;color:var(--mut);background:var(--card);border-radius:var(--r)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.hero{padding:calc(28px + env(safe-area-inset-top)) 0 18px;background:radial-gradient(120% 90% at 85% 0%,#1d3a2d 0%,transparent 55%)}
+.brand{display:inline-flex;align-items:center;gap:8px;font:700 14px "Plus Jakarta Sans",sans-serif;color:var(--co);background:#8fe3b81a;padding:6px 12px;border-radius:99px}
+.hero h1{font-size:clamp(32px,8vw,52px);font-weight:800;margin-top:14px;max-width:16ch}
+.hero p{color:var(--mut);margin:10px 0 0;max-width:56ch}
+#st{font-size:13px;color:var(--mut);margin-top:14px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--co);transition:width .2s}
+
+.sbar{position:sticky;top:0;z-index:20;background:#0c0c0ee6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 0;border-bottom:1px solid var(--line)}
+.sbar .w{display:flex;gap:8px}
+.sbar input{flex:1;background:var(--card)}
+.sbar button{flex:none;background:var(--card);font-weight:600}
+.sbar button[aria-expanded=true]{background:var(--co);color:var(--on);border-color:var(--co)}
+.sbar .drawer{display:none;padding:14px max(16px,env(safe-area-inset-left)) 4px;max-height:70vh;overflow-y:auto}
+.sbar .drawer.open{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;font-size:14px;border-radius:99px;background:var(--card)}
+.chips button[aria-pressed=true]{background:var(--co);color:var(--on);border-color:var(--co);font-weight:600}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:500}
+@media(min-width:760px){.fg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi div{background:var(--card);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font:800 22px/1.1 "Plus Jakarta Sans",sans-serif}
+.kpi span{font-size:12px;color:var(--mut)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:14px}
+.c{background:var(--card);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
+.c h3{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.hd{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.n{font:800 22px/1 "Plus Jakarta Sans",sans-serif;white-space:nowrap;text-align:end}
+.n small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg span{font-size:12px;background:var(--zone);border-radius:99px;padding:4px 10px;color:var(--mut)}
+.tg span.ow{background:#8fe3b826;color:var(--co);font-weight:600}
+.tg span.st{background:#ff8f7f26;color:var(--warn);font-weight:600}
+.ap{font-size:13px!important;font-weight:600;color:var(--ink)!important}
+.ap.y{background:var(--co)!important;color:var(--on)!important}
+.pos{display:grid;margin:0;padding:0;list-style:none}
+.pos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.pos b{font-weight:600}
+.pos .w{font:700 16px "Plus Jakarta Sans",sans-serif;text-align:end;padding:0;margin:0;max-width:none}
+.pos .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--mut);font-size:13px}
+.s0{color:var(--ok);font-weight:600}.s1{color:var(--mut);font-weight:600}.s2,.s3{color:var(--warn);font-weight:600}
+.jd{grid-column:1/-1;font-size:14px}
+.jd summary{cursor:pointer;color:var(--co);font-weight:500;padding:4px 0;list-style:none}
+.jd summary::-webkit-details-marker{display:none}
+.jd summary::before{content:"ⓘ ";}
+.jd p{margin:4px 0 0;color:var(--ink);background:var(--zone);border-radius:12px;padding:10px 12px}
+.ce{display:flex;align-items:center;gap:8px;background:var(--zone);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px}
+.ce span{flex:1;overflow-wrap:anywhere}
+.ce button{flex:none;min-height:38px;font-size:13px;background:var(--co);color:var(--on);border:0;font-weight:600}
+.ln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ln a,.ln button{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 8px;border-radius:12px;text-decoration:none;font-size:14px;background:var(--zone);color:var(--ink);border:0}
+.ln button.on{background:var(--co);color:var(--on);font-weight:600}
+#more{margin:18px auto 0;display:block;width:100%;max-width:340px}
+
+.tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:620px}
+.tiles button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:6px;font:600 10px Inter,sans-serif;display:grid;place-items:center;line-height:1.1}
+.tiles button small{display:block;font-weight:400;font-size:8px;opacity:.85}
+.tiles button.on{outline:2px solid var(--ink);outline-offset:1px}
+@media(min-width:600px){.tiles button{font-size:13px}.tiles button small{font-size:10px}}
+.rtop{margin:16px 0 4px;max-width:280px}
+.rtop label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.rr{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rr b{font:800 17px "Plus Jakarta Sans",sans-serif}
+.rr .v{font:700 16px "Plus Jakarta Sans",sans-serif;text-align:end}
+.rr .br{grid-column:2/4;height:6px;background:var(--zone);border-radius:3px;overflow:hidden}
+.rr .br i{display:block;height:100%;background:var(--co);border-radius:3px}
+.rr .d{grid-column:2/4;font-size:12px;color:var(--mut)}
+.rr.few{opacity:.45}
+
+.jg{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.jg summary{display:grid;gap:2px;cursor:pointer;list-style:none}
+.jg summary::-webkit-details-marker{display:none}
+.jg summary b{font:700 16px "Plus Jakarta Sans",sans-serif}
+.jg p{margin:8px 0 0;font-size:15px}
+
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cg label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.cg label:first-child{grid-column:1/-1}
+.res2{margin-top:14px;background:var(--card);border-radius:var(--r);padding:18px}
+.res2 span{color:var(--mut);font-size:14px}
+.res2 b{display:block;font:800 clamp(30px,8vw,42px)/1.1 "Plus Jakarta Sans",sans-serif;color:var(--co);margin:4px 0 8px}
+.tl{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:14px;background:var(--zone)}
+.tl i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:8px;color:var(--mut)}
+
+#slist ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#slist li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}
+#slist li b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:10px}
+#cpmsg{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:6px}
+
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.fx div{background:var(--card);border-radius:14px;padding:14px 16px}
+.fx div.r{box-shadow:inset 3px 0 0 var(--warn)}
+.fx h3{font-size:16px;margin-bottom:6px}
+.fx p{margin:0;font-size:15px;color:var(--mut)}
+.fine{font-size:12px;color:var(--mut);margin-top:16px}
+
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0c0c0ef2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.bn div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:560px;margin:0 auto}
+.bn a{display:grid;justify-items:center;gap:2px;padding:6px 0;color:var(--mut);text-decoration:none;font-size:11px;font-weight:500;position:relative}
+.bn a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bn a.on{color:var(--co)}
+.bn #k4{position:absolute;top:0;left:calc(50% + 6px);background:var(--co);color:var(--on);font-size:10px;font-weight:700;border-radius:99px;padding:0 5px;min-width:16px;text-align:center}
 </style>
 </head>
 <body>
 
-<style>
-.top{background:var(--co);color:#fff;padding:22px 0 26px}
-.top h1{font-size:clamp(32px,6vw,50px);font-weight:700}
-.top p{margin:10px 0 0;max-width:62ch;color:#dbe3ff}
-</style>
-<header class="top"><div class="w">
-<h1>Angajatori EB-3, direct din datele oficiale</h1>
-<p>Toate cererile PERM decise în anul fiscal 2026 (oct. 2025 – sep. 2026), din datele publice ale Departamentului Muncii din SUA. Pentru fiecare poziție: statusul, salariul anual și dacă ți se aplică. Îi contactezi tu, fără agenție.</p>
+<header class="hero"><div class="w">
+<span class="brand">EB-3 Finder · date DOL 2026</span>
+<h1>Găsește-ți sponsorul pentru green card</h1>
+<p>Firmele din SUA care au sponsorizat EB-3 în 2026, cu status, salariu și ce faci la fiecare job. Le contactezi direct, fără agenție.</p>
+<div id="st">Se încarcă datele…</div>
+<div class="bar"><i id="pb"></i></div>
 </div></header>
 
-<style>
-.load{background:var(--zone);border-bottom:1px solid var(--line);padding:14px 0}
-#st{font-weight:500;font-size:15px}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;width:0;background:var(--co2);transition:width .2s}
-</style>
-<section class="load"><div class="w">
-<div id="st">Se încarcă datele DOL 2026 (≈0,7 MB)…</div>
-<div class="bar"><i id="pb"></i></div>
-</div></section>
-
-<style>
-.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:640px}
-.tiles button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:4px;font:600 11px Inter,sans-serif;display:grid;place-items:center;line-height:1.1;background:var(--zone);color:var(--ink)}
-.tiles button small{display:block;font-weight:400;font-size:9px}
-.tiles button.on{outline:3px solid var(--warn);outline-offset:1px}
-@media(min-width:600px){.tiles button{font-size:13px}.tiles button small{font-size:10px}}
-</style>
-<style>
-.flt{padding:20px 0;border-bottom:1px solid var(--line)}
-.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
-.fg label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
-.fg input,.fg select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chips button{min-height:40px;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:16px}
-.kpi div{background:var(--bg);padding:10px 14px}
-.kpi b{display:block;font:600 28px/1.1 "Space Grotesk",sans-serif;color:var(--co2)}
-.kpi span{font-size:13px;color:var(--mut)}
-</style>
-<section class="flt"><div class="w">
-<h2 style="font-size:22px">Filtrează</h2>
+<div class="sbar"><div class="w">
+<input id="q" type="search" placeholder="Caută: carne, menajeră, Texas, Tyson…" aria-label="Caută">
+<button id="fbtn" aria-expanded="false" aria-controls="drawer">Filtre</button>
+</div>
+<div class="w drawer" id="drawer">
 <div class="chips" id="cats" role="group" aria-label="Categorie">
-<button data-c="0" aria-pressed="true">EB-3 necalificat (Other Workers)</button>
-<button data-c="1" aria-pressed="true">EB-3 calificat (2+ ani experiență)</button>
-<button data-c="2" aria-pressed="false">Profesionist (licență+, EB-2/EB-3)</button>
+<button data-c="0" aria-pressed="true">Necalificat</button>
+<button data-c="1" aria-pressed="true">Calificat (2+ ani)</button>
+<button data-c="2" aria-pressed="false">Cu facultate</button>
 </div>
 <div class="chips" id="stats" role="group" aria-label="Status">
-<button data-s="0" aria-pressed="true">Aprobat (Certified)</button>
+<button data-s="0" aria-pressed="true">Aprobat</button>
 <button data-s="1" aria-pressed="true">Aprobat, expirat</button>
-<button data-s="2" aria-pressed="false">Respins (Denied)</button>
-<button data-s="3" aria-pressed="false">Retras (Withdrawn)</button>
+<button data-s="2" aria-pressed="false">Respins</button>
+<button data-s="3" aria-pressed="false">Retras</button>
 </div>
 <div class="fg">
-<label>Caută (firmă, job, oraș; merge și în română)<input id="q" type="search" placeholder="ex: carne, menajeră, bucătar, poultry"></label>
-<label>Stat (worksite)<select id="sta"><option value="">Toate</option></select></label>
-<label>Salariu minim / an ($)<input id="wmin" type="number" inputmode="numeric" placeholder="ex: 30000"></label>
+<label>Stat<select id="sta"><option value="">Toate</option></select></label>
+<label>Sortare<select id="sort"><option value="sc">Scor șanse</option><option value="n">Cele mai multe cereri</option><option value="aj">Salariu ajustat</option><option value="w">Salariu</option><option value="d">Cea mai recentă</option><option value="a">Nume A–Z</option></select></label>
+<label>Salariu minim / an<input id="wmin" type="number" inputmode="numeric" placeholder="$30000"></label>
 <label>Minim cereri / firmă<input id="nmin" type="number" inputmode="numeric" value="1"></label>
-<label>Tip angajator<select id="typ"><option value="">Toți</option><option value="d">Doar angajatori direcți</option><option value="s">Doar firme de staffing</option></select></label>
-<label>Sortare<select id="sort"><option value="sc">Scor șanse</option><option value="n">Cele mai multe cereri</option><option value="aj">Salariu ajustat la costul vieții</option><option value="d">Cea mai recentă decizie</option><option value="w">Salariu mediu</option><option value="a">Nume A–Z</option></select></label>
+<label>Tip angajator<select id="typ"><option value="">Toți</option><option value="d">Doar direcți</option><option value="s">Doar staffing</option></select></label>
 </div>
+</div></div>
+
+<section id="firme"><div class="w">
 <div class="kpi">
-<div><b id="k1">–</b><span>poziții (cereri)</span></div>
+<div><b id="k1">–</b><span>poziții</span></div>
 <div><b id="k2">–</b><span>firme</span></div>
-<div><b id="k3">–</b><span>salariu median / an</span></div>
-<div><b id="k4">–</b><span>în lista ta scurtă</span></div>
+<div><b id="k3">–</b><span>salariu median</span></div>
 </div>
-<div class="mapw"><div class="m" style="margin:16px 0 6px">Poziții pe stat (apasă un stat ca să filtrezi; culoarea arată numărul)</div><div id="usmap" class="tiles"></div></div>
-</div></section>
-
-<style>
-.res{padding:20px 0 30px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
-.c{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
-.c h3{font-size:18px;overflow-wrap:anywhere}
-.c .hd{display:flex;gap:8px;align-items:start;justify-content:space-between}
-.n{font:600 22px/1 "Space Grotesk",sans-serif;color:var(--co2);white-space:nowrap}
-.n small{font:13px Inter,sans-serif;color:var(--mut)}
-.m{font-size:14px;color:var(--mut)}
-.tg{display:flex;flex-wrap:wrap;gap:4px}
-.tg span{font-size:13px;background:var(--zone);border-radius:5px;padding:2px 7px}
-.tg span.ow{background:var(--co);color:#fff}
-.ln{display:flex;flex-wrap:wrap;gap:6px}
-.ln a,.ln button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:14px;background:var(--bg)}
-.ln button.on{background:var(--co);color:#fff;border-color:var(--co)}
-.ce{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;background:var(--zone);border-radius:8px;padding:6px 6px 6px 10px}
-.ce span{overflow-wrap:anywhere;flex:1 1 160px}
-.ce button{min-height:40px;font-size:14px;background:var(--co);color:#fff;border-color:var(--co)}
-.empty{padding:30px;text-align:center;color:var(--mut);background:var(--zone);border-radius:12px;margin-top:12px}
-#more{margin:16px auto 0;display:block}
-</style>
-<section class="res"><div class="w">
-<h2 style="font-size:22px">Angajatori</h2>
 <div id="out"><div class="empty">Se încarcă…</div></div>
-<button id="more" hidden>Arată mai mulți</button>
+<button id="more" hidden>Arată mai multe firme</button>
 </div></section>
 
-<style>
-.pos{display:grid;gap:4px;margin:0;padding:0;list-style:none}
-.pos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.pos b{font-weight:600}
-.pos .w{font:600 15px "Space Grotesk",sans-serif;text-align:end;padding:0;margin:0;max-width:none}
-.pos .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;color:var(--mut);font-size:13px}
-.s0{color:var(--ok);font-weight:600}.s1{color:var(--mut);font-weight:600}.s2,.s3{color:var(--warn);font-weight:600}
-.ap{font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--zone)}
-.ap.y{background:var(--ok);color:#fff}
-</style>
-<style>
-.jbs{padding:24px 0;border-top:1px solid var(--line)}
-.jg{border-bottom:1px solid var(--line);padding:10px 0}
-.jg summary{display:grid;gap:2px;cursor:pointer;min-height:44px;list-style:none}
-.jg summary::-webkit-details-marker{display:none}
-.jg summary b{font:600 17px "Space Grotesk",sans-serif}
-.jg summary b::after{content:" +";color:var(--co2)}
-.jg[open] summary b::after{content:" −"}
-.jg p{margin:6px 0 0;font-size:15px}
-.jd{grid-column:1/-1;font-size:13px}
-.jd summary{cursor:pointer;color:var(--co2);font-weight:600;min-height:28px}
-.jd p{margin:4px 0 0;color:var(--ink)}
-</style>
-<section class="jbs"><div class="w">
-<h2 style="font-size:22px">Ce înseamnă fiecare job</h2>
-<p class="m" style="margin:6px 0 0">Cele mai dese ocupații din pozițiile filtrate, cu ce faci concret. Apasă pe una ca s-o deschizi.</p>
-<div id="jobs" style="margin-top:8px"></div>
+<section id="harta"><div class="w">
+<h2>Unde sunt joburile</h2>
+<p class="m">Apasă un stat ca să vezi doar firmele de acolo. Mai jos: cât valorează salariul în fiecare stat, după costul vieții (BEA 2024, media SUA = 100).</p>
+<div id="usmap" class="tiles"></div>
+<div class="rtop"><label>Ordonează raportul după<select id="rsort"><option value="a">Salariu ajustat</option><option value="n">Număr poziții</option><option value="w">Salariu nominal</option><option value="c">Cost viață (mic → mare)</option></select></label></div>
+<div id="rep"></div>
 </div></section>
 
-<style>
-.rep{padding:24px 0;border-top:1px solid var(--line)}
-.rr{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.rr b{font:700 18px "Space Grotesk",sans-serif}
-.rr .v{font:600 17px "Space Grotesk",sans-serif;text-align:end;color:var(--co2)}
-.rr .br{grid-column:2/4;height:8px;background:var(--zone);border-radius:4px;overflow:hidden}
-.rr .br i{display:block;height:100%;background:var(--co2)}
-.rr .d{grid-column:2/4;font-size:13px;color:var(--mut)}
-.rr.few{opacity:.55}
-.rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}
-.rtop label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-.rtop select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-</style>
-<section class="rep"><div class="w">
-<h2 style="font-size:22px">Raport: salariu vs. costul vieții, pe stat</h2>
-<p class="m" style="margin:6px 0 0">Salariul anual median al pozițiilor filtrate mai sus (categorie, status, tip angajator, căutare), împărțit la indicele de prețuri al statului (BEA 2024, SUA = 100). „Ajustat” = cât valorează salariul la prețuri medii din SUA. Statele cu sub 50 de poziții sunt estompate.</p>
-<div class="rtop"><label>Ordonează după<select id="rsort"><option value="a">Salariu ajustat</option><option value="n">Număr poziții</option><option value="w">Salariu nominal</option><option value="c">Cost viață (mic → mare)</option></select></label></div>
-<div id="rep" style="margin-top:8px"></div>
+<section id="ghid"><div class="w">
+<h2>Ce înseamnă fiecare job</h2>
+<p class="m">Cele mai dese joburi din rezultatele tale. Apasă ca să vezi ce faci concret.</p>
+<div id="jobs"></div>
 </div></section>
 
-<style>
-.sl{background:var(--zone);border-top:1px solid var(--line);padding:22px 0}
-.sl ul{margin:10px 0;padding-left:18px}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-textarea{width:100%;min-height:220px;font:14px/1.5 Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:10px}
-#cpmsg{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:6px}
-</style>
-<section class="sl"><div class="w">
-<h2 style="font-size:22px">Lista ta scurtă și mesajul către firme</h2>
-<div id="slist" class="m">Apasă „+ Listă” pe o firmă ca s-o salvezi aici.</div>
-<div class="acts" style="margin-top:10px">
-<button id="cpcsv">Copiază lista (CSV)</button>
-<button id="cpem">Copiază toate emailurile</button>
-<button id="clr">Golește lista</button>
+<section id="viza"><div class="w">
+<h2>Când ai primi viza</h2>
+<p class="m">Data de prioritate = ziua în care firma depune PERM. Viza vine când data din Visa Bulletin ajunge la ea. Estimare după ritmul din 2026; datele pot și da înapoi.</p>
+<div class="cg">
+<label>Categorie<select id="cc"><option value="0">EB-3 necalificat (Other Workers)</option><option value="1">EB-3 calificat / profesionist</option></select></label>
+<label>Depunere PERM<input id="cpd" type="date"></label>
+<label>Data din Visa Bulletin<input id="ccut" type="date"></label>
+<label>Ritm (luni/an)<input id="crate" type="number" step="0.5" min="1" max="36" inputmode="decimal"></label>
 </div>
-<p class="m" style="margin:14px 0 0">Model de email (în engleză). Apasă „Email” pe o firmă ca să-l completezi pentru ea, apoi modifică tu restul.</p>
+<div class="res2" id="cout"></div>
+</div></section>
+
+<section id="lista"><div class="w">
+<h2>Lista ta</h2>
+<p class="m">Firmele salvate cu „+ Listă”. Rămân pe acest telefon.</p>
+<div id="slist" class="m">Nicio firmă încă.</div>
+<div class="acts">
+<button id="cpem">Copiază emailurile</button>
+<button id="cpcsv">Copiază lista</button>
+<button id="clr">Golește</button>
+</div>
+<p class="m" style="margin-top:20px">Email gata scris, în engleză. Apasă „Email” pe o firmă ca să-l completeze automat.</p>
 <textarea id="tpl"></textarea>
 <div class="acts"><button class="p" id="cptpl">Copiază emailul</button></div>
 <div id="cpmsg"></div>
 </div></section>
 
-<style>
-.calc{padding:24px 0;border-top:1px solid var(--line)}
-.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px}
-.cg label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
-.cg input,.cg select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.res2{margin-top:16px;background:var(--co);color:#fff;border-radius:12px;padding:16px}
-.res2 b{display:block;font:700 clamp(28px,6vw,40px)/1.1 "Space Grotesk",sans-serif}
-.tl{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:#ffffff33}
-.tl i{display:block;height:100%}
-.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;color:#dbe3ff}
-</style>
-<section class="calc"><div class="w">
-<h2 style="font-size:22px">Calculator: când ai primi viza</h2>
-<p class="m" style="margin:6px 0 0">Data ta de prioritate = ziua în care firma depune PERM. Viza vine când „data finală” din Visa Bulletin ajunge la ea. Estimare după ritmul din 2026; datele pot și da înapoi.</p>
-<div class="cg">
-<label>Categorie<select id="cc"><option value="0">EB-3 necalificat (Other Workers)</option><option value="1">EB-3 calificat / profesionist</option></select></label>
-<label>Data depunerii PERM<input id="cpd" type="date"></label>
-<label>Data finală actuală (Visa Bulletin)<input id="ccut" type="date"></label>
-<label>Ritm: luni avans pe an<input id="crate" type="number" step="0.5" min="1" max="36" inputmode="decimal"></label>
+<section id="info"><div class="w">
+<h2>Bine de știut</h2>
+<div class="fx">
+<div><h3>Cum funcționează</h3><p>Firma îți face oferta, depune PERM la DOL, apoi I-140 la USCIS. Când data ta devine „curentă” în Visa Bulletin, faci interviul la ambasada din București.</p></div>
+<div><h3>Coada e lungă la necalificat</h3><p>Visa Bulletin decembrie 2026: EB-3 Other Workers, restul lumii, dată finală 1 iunie 2022. Calificat: 15 iunie 2024.</p></div>
+<div><h3>PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea. Tu plătești doar taxele tale: viză, medical, traduceri.</p></div>
+<div class="r"><h3>Semne de țeapă</h3><p>Bani pentru „loc garantat”, fără numele firmei, fără număr de caz PERM. Caută firma aici înainte să plătești ceva.</p></div>
 </div>
-<div class="res2" id="cout"></div>
+<p class="fine">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
 </div></section>
 
-<style>
-.facts{padding:24px 0 40px}
-.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
-.fx div{border-left:4px solid var(--co);background:var(--zone);padding:12px 14px;border-radius:0 10px 10px 0}
-.fx div.r{border-color:var(--warn)}
-.fx h3{font-size:17px;margin-bottom:6px}
-.fx p{margin:0;font-size:15px}
-</style>
-<section class="facts"><div class="w">
-<h2 style="font-size:22px">Ce trebuie să știi înainte</h2>
-<div class="fx">
-<div><h3>Cum funcționează</h3><p>Firma americană îți face oferta, depune PERM (ETA-9089) la DOL, apoi I-140 la USCIS. Când data ta de prioritate devine „curentă” în Visa Bulletin, faci interviul la ambasada din București.</p></div>
-<div><h3>Coada pentru necalificat e lungă</h3><p>Visa Bulletin decembrie 2026: EB-3 Other Workers, restul lumii (inclusiv România), dată finală <b>1 iunie 2022</b>. Adică acum primesc viza cei intrați în coadă acum ~4,5 ani. Plus durata PERM. EB-3 calificat merge mai repede (15 iunie 2024).</p></div>
-<div><h3>Costul PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea pentru PERM; nu ai voie să i le rambursezi. Tu plătești de regulă doar taxele tale: viza, examenul medical, traducerile.</p></div>
-<div class="r"><h3>Semne de țeapă</h3><p>Ți se cer bani pentru „loc garantat”, nu ți se spune numele firmei, nu primești numărul cazului PERM. Verifică pe aici că firma numită chiar a depus cereri PERM.</p></div>
-<div><h3>Cum folosești lista</h3><p>Firmele cu multe cereri necalificate (fabrici de carne/păsări, hoteluri, curățenie, îngrijire) sponsorizează repetat. Caută-le pe site-ul lor de cariere, sună la numărul din fișier și cere explicit „EB-3 sponsorship”.</p></div>
-</div>
-<p class="m" style="margin-top:14px">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației, pe baza cererilor din 2024 (DOL nu mai publică educația cerută). „Aprobat, expirat” = certificarea a trecut de 180 de zile; firma a sponsorizat, dar poziția aceea nu mai e deschisă. Scor șanse (0–100): ani de sponsorizare 2024–2026 (până la 40), procent aprobări 2026 (până la 30), volum cereri (până la 30). Staffing = cod NAICS 5613. Salariu ajustat = salariu × 100 / indicele de prețuri al statului (BEA 2024). Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC Performance Data</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA Regional Price Parities</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică; verifică fiecare ofertă cu un avocat de imigrare dacă ai dubii.</p>
-</div></section>
+<nav class="bn" aria-label="Secțiuni"><div>
+<a href="#firme" class="on"><svg viewBox="0 0 24 24"><path d="M3 21V8l6-4 6 4v13M15 21V11h6v10M3 21h18M7 10h4M7 14h4M7 18h4"/></svg>Firme</a>
+<a href="#harta"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Hartă</a>
+<a href="#ghid"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16"/></svg>Joburi</a>
+<a href="#viza"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Viză</a>
+<a href="#lista"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Lista<b id="k4">0</b></a>
+</div></nav>
 
 <script>
 {
@@ -401,7 +413,7 @@ function card(o,i){
  const loc=ps[0]?.[1]||'';const nm=o.name;
  return `<article class="c"><div class="hd"><h3>${esc(nm)}</h3><div class="n">${o.n}<small> cereri</small></div></div>
  <div class="tg"><span class="ap ${best===0?'y':''}">${AP[best]}</span></div>
- <div class="tg"><span class="${o.score>=70?'ow':''}">Scor ${o.score} · ${o.score>=70?'foarte bun':o.score>=50?'bun':'slab'}</span><span>Sponsor: ${[[1,'2024'],[2,'2025'],[4,'2026']].filter(([b])=>o.mask&b).map(x=>x[1]).join(', ')||'2026'}</span><span>Aprobări ${o.rate}%</span>${o.days?`<span>PERM ~${Math.round(o.days/30.4)} luni</span>`:''}${o.staff?'<span style="background:var(--warn);color:#fff">Firmă de staffing</span>':'<span>Angajator direct</span>'}</div>
+ <div class="tg"><span class="${o.score>=70?'ow':''}">Scor ${o.score} · ${o.score>=70?'foarte bun':o.score>=50?'bun':'slab'}</span><span>Sponsor: ${[[1,'2024'],[2,'2025'],[4,'2026']].filter(([b])=>o.mask&b).map(x=>x[1]).join(', ')||'2026'}</span><span>Aprobări ${o.rate}%</span>${o.days?`<span>PERM ~${Math.round(o.days/30.4)} luni</span>`:''}${o.staff?'<span class="st">Firmă de staffing</span>':'<span>Angajator direct</span>'}</div>
  <ul class="pos">${pl}</ul>
  ${ps.length>6?`<div class="m">+ încă ${ps.length-6} poziții</div>`:''}
  <div class="m">Salariu mediu ${money(avg)}/an${o.wn?' (≈'+money(o.asum/o.wn)+' ajustat la costul vieții)':''} · ultima decizie ${day(o.last)}${o.size?' · '+esc(o.size)+' angajați':''}</div>
@@ -422,6 +434,9 @@ function more(){
  shown+=next.length;$('more').hidden=shown>=view.length;
 }
 $('more').onclick=more;
+$('fbtn').onclick=()=>{const d=$('drawer'),o=!d.classList.contains('open');d.classList.toggle('open',o);$('fbtn').setAttribute('aria-expanded',o)};
+{const links=[...document.querySelectorAll('.bn a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-45% 0px -50% 0px'});secs.forEach(s=>s&&io.observe(s));}
 $('out').addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.s!==undefined){
@@ -438,7 +453,7 @@ $('out').addEventListener('click',ev=>{
 });
 function drawSL(){
  const v=Object.values(SL);$('k4').textContent=v.length;
- $('slist').innerHTML=v.length?'<ul>'+v.map(s=>`<li><b>${esc(s.name)}</b> (${s.n}) — ${esc(s.titles)} — ${esc(s.loc)}${s.phone?' — '+esc(s.phone):''}${s.email?' — '+esc(s.email):''}</li>`).join('')+'</ul>':'Apasă „+ Listă” pe o firmă ca s-o salvezi aici.';
+ $('slist').innerHTML=v.length?'<ul>'+v.map(s=>`<li><b>${esc(s.name)}</b> (${s.n}) — ${esc(s.titles)} — ${esc(s.loc)}${s.phone?' — '+esc(s.phone):''}${s.email?' — '+esc(s.email):''}</li>`).join('')+'</ul>':'Nicio firmă încă.';
 }
 function fillTpl(emp,job,loc){
  $('tpl').value=`Subject: EB-3 sponsorship – application for ${job||'[position]'}${loc?' ('+loc+')':''}
@@ -475,7 +490,7 @@ $('cpcsv').onclick=()=>{
 };
 $('cpem').onclick=()=>{const v=Object.values(SL).map(s=>s.email).filter(Boolean);copy(v.length?v.join(', '):'');if(!v.length)$('cpmsg').textContent='Nicio adresă în listă.'};
 $('clr').onclick=()=>{SL={};saveSL();drawSL();run()};
-function ok(){const n=Object.values(DS).reduce((s,d)=>s+d.R.reduce((a,r)=>a+r[6],0),0);$('st').textContent=`Date DOL încărcate: ${n.toLocaleString('ro-RO')} cereri PERM din anul fiscal 2026 (oct. 2025 – sep. 2026).`}
+function ok(){const n=Object.values(DS).reduce((s,d)=>s+d.R.reduce((a,r)=>a+r[6],0),0);$('st').textContent=`${n.toLocaleString('ro-RO')} cereri PERM din 2026 (oct. 2025 – sep. 2026)`;setTimeout(()=>{$('pb').parentNode.style.opacity=0},600)}
 for(const b of $('cats').querySelectorAll('button'))b.onclick=async()=>{
  const c=+b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);b.setAttribute('aria-pressed',sel.has(c));
  if(c===2&&sel.has(2)&&!DS['prof.json']){try{await get('prof.json','datele pentru profesioniști (≈2,5 MB)');fill();ok()}catch(e){$('st').textContent='Nu s-au putut încărca datele pentru profesioniști.'}}
@@ -502,7 +517,7 @@ $('rsort').onchange=drawRep;
 function drawUS(SC){
  const mx=Math.max(1,...Object.values(SC));const cur=$('sta').value;
  $('usmap').innerHTML=TILE.map(([s,c,r])=>{const n=SC[s]||0;const p=n?Math.round(15+85*Math.log(n+1)/Math.log(mx+1)):0;
-  return `<button data-st="${s}" class="${cur===s?'on':''}" style="grid-column:${c+1};grid-row:${r+1};background:${n?`color-mix(in srgb,var(--co) ${p}%,var(--zone))`:'var(--zone)'};color:${p>50?'#fff':'var(--ink)'}" aria-label="${s}: ${n} poziții">${s}<small>${n>999?(n/1000).toFixed(1)+'k':n}</small></button>`}).join('');
+  return `<button data-st="${s}" class="${cur===s?'on':''}" style="grid-column:${c+1};grid-row:${r+1};background:${n?`color-mix(in srgb,var(--co) ${p}%,var(--card))`:'var(--card)'};color:${p>55?'var(--on)':'var(--ink)'}" aria-label="${s}: ${n} poziții">${s}<small>${n>999?(n/1000).toFixed(1)+'k':n}</small></button>`}).join('');
 }
 $('usmap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.st;const sel=$('sta');
  if(![...sel.options].some(o=>o.value===s))return;sel.value=sel.value===s?'':s;run()});
@@ -523,8 +538,8 @@ function calc(){
  const a=Math.min(100,perm/365.25/tot*100);
  $('cout').innerHTML=`<span>Viză estimată</span><b>${gap<=0?'Data ta e deja curentă':'≈ '+esc(mo)}</b>
  <div>≈ ${tot.toFixed(1)} ani de la depunerea PERM. Coada: ${Math.max(0,gap).toFixed(0)} luni de recuperat la ${rate} luni/an.</div>
- <div class="tl"><i style="width:${a}%;background:#fff"></i><i style="width:${100-a}%;background:#ffffff88"></i></div>
- <div class="lg"><span>■ PERM ~15 luni (mediana 2026)</span><span>■ I-140 + așteptare în coadă</span></div>`;
+ <div class="tl"><i style="width:${a}%;background:var(--mut)"></i><i style="width:${100-a}%;background:var(--co)"></i></div>
+ <div class="lg"><span><i style="color:var(--mut);font-style:normal">■</i> PERM ~15 luni (mediana 2026)</span><span><i style="color:var(--co);font-style:normal">■</i> I-140 + așteptare în coadă</span></div>`;
 }
 $('cpd').value=iso(new Date());$('cc').onchange=calcDef;for(const id of ['cpd','ccut','crate'])$(id).oninput=calc;calcDef();
 
