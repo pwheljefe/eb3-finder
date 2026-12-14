@@ -340,6 +340,8 @@ const jobInfo=(k,t)=>JOBS[k]||[t,(GRP[String(k).slice(0,2)]||'')+' (Descriere ge
 
 const STOP=new Set(['AND','THE','OF','A','IN','TO','II','I','III','P','MTB','RTE','AN','FOR','WITH']);
 const tr=t=>{const w=String(t).toUpperCase().match(/[A-Z]+/g)||[];let k=0;const o=[];for(const x of w){if(STOP.has(x))continue;if(RO[x]){o.push(RO[x]);k++}else o.push(x.toLowerCase())}return k?o.reverse().join(' '):''};
+const FREE=/(gmail|yahoo|hotmail|outlook|aol|icloud|live|msn|comcast|sbcglobal|att|verizon|mail|me|naver|daum|qq|163|126|protonmail|ymail|bellsouth|cox|charter|earthlink|hanmail|rocketmail|gmx)\./i;
+const siteOf=e=>{const d=String(e||'').toLowerCase().split('@')[1];return d&&/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!FREE.test(d)&&!/law|legal|immigra|perm|visa|jobandtalent/.test(d)?'https://'+d:''};
 const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 const BASE=Date.UTC(2020,0,1);
@@ -420,7 +422,8 @@ function card(o,i){
  ${o.phone?`<div class="m">Tel: ${esc(o.phone)}</div>`:''}
  ${o.email?`<div class="ce"><span>${esc(o.email)}</span><button data-ce="${i}">Copiază email</button></div>`:''}
  <div class="ln">
- <a href="https://www.google.com/search?q=${enc('"'+nm+'" careers jobs')}">Cariere</a>
+ ${siteOf(o.email)?`<a href="${esc(siteOf(o.email))}">Site firmă</a>`:''}
+ <a href="https://www.google.com/search?q=${enc('"'+nm+'" '+(loc||'')+' careers jobs')}">Cariere</a>
  <a href="https://www.indeed.com/jobs?q=${enc(nm)}&l=${enc(loc)}">Indeed</a>
  <a href="https://www.linkedin.com/jobs/search/?keywords=${enc(nm)}">LinkedIn</a>
  <button data-e="${i}">Email</button>
