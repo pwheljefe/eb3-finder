@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Download DOL OFLC program debarment lists (PERM, H-2A, H-2B) and write debarred.json (active debarments)."""
-import datetime as D, json, re, sys, urllib.request
+"""Download DOL OFLC program debarment list (PDF: PERM, H-2A, H-2B) and write debarred.json (active debarments)."""
+import datetime as D, io, json, re, sys, urllib.request
 from pathlib import Path
-from bs4 import BeautifulSoup
+import pdfplumber
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = "https://www.dol.gov/agencies/eta/foreign-labor/program-debarments"
 SUF = re.compile(r"\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LP|LLP|PLLC|PC|DBA)\b")
+DATE = re.compile(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}")
 
 
 def key(n):
@@ -14,52 +15,57 @@ def key(n):
     return re.sub(r"\s+", " ", SUF.sub(" ", n)).strip()
 
 
-def date(s):
-    s = re.sub(r"\s+", " ", s or "").strip()
-    for f in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%B %d %Y"):
+def pdate(s):
+    s = re.sub(r"\s+", " ", s).replace(" ,", ",")
+    for f in ("%B %d, %Y", "%B %d %Y"):
         try:
             return D.datetime.strptime(s, f).date()
         except ValueError:
             pass
-    m = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})", s)
-    return date(m.group(1)) if m and m.group(1) != s else None
+    return None
+
+
+def program(text, cur):
+    t = (text or "").upper()
+    hits = [(t.rfind("PERMANENT LABOR CERTIFICATION"), "PERM"), (t.rfind("H-2A"), "H-2A"), (t.rfind("H-2B"), "H-2B")]
+    pos, prog = max(hits)
+    return prog if pos >= 0 else cur
 
 
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (eb3-finder; github.com/pwheljefe/eb3-finder)"})
-    html = urllib.request.urlopen(req, timeout=120).read().decode("utf-8", "replace")
-    soup = BeautifulSoup(html, "html.parser")
+    data = urllib.request.urlopen(req, timeout=120).read()
     today = D.date.today()
-    out = []
-    for t in soup.find_all("table"):
-        prev = t.find_previous(["h2", "h3", "h4", "strong", "p"])
-        ctx = " ".join(x.get_text(" ", strip=True) for x in t.find_all_previous(["h2", "h3", "h4"], limit=2)).upper()
-        prog = "PERM" if "PERMANENT" in ctx else "H-2A" if "H-2A" in ctx else "H-2B" if "H-2B" in ctx else "?"
-        rows = t.find_all("tr")
-        if not rows:
-            continue
-        head = [c.get_text(" ", strip=True).lower() for c in rows[0].find_all(["th", "td"])]
-        ie = next((i for i, h in enumerate(head) if "end" in h), None)
-        il = next((i for i, h in enumerate(head) if "location" in h or "city" in h), None)
-        for r in rows[1:]:
-            c = [x.get_text(" ", strip=True) for x in r.find_all(["td", "th"])]
-            if not c or not c[0]:
-                continue
-            end = date(c[ie]) if ie is not None and ie < len(c) else None
-            if end and end < today:
-                continue
-            name = re.sub(r"\*+$", "", c[0]).strip()
-            out.append({"name": name, "key": key(name), "loc": c[il] if il is not None and il < len(c) else "",
-                        "end": end.isoformat() if end else None, "program": prog})
+    out, cur = [], "?"
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            tables = page.find_tables()
+            top = 0
+            for tb in tables:
+                above = page.crop((0, top, page.width, max(top + 1, tb.bbox[1]))).extract_text() or ""
+                cur = program(above, cur)
+                top = tb.bbox[3]
+                for row in tb.extract():
+                    cells = [re.sub(r"\s+", " ", c or "").strip() for c in row]
+                    if not cells or not cells[0] or re.match(r"(entity|employer name|name)\b", cells[0], re.I):
+                        continue
+                    dates = [pdate(m.group(0)) for c in cells for m in DATE.finditer(c)]
+                    dates = [d for d in dates if d]
+                    if not dates:
+                        continue
+                    end = dates[1] if len(dates) > 1 else None
+                    if end and end < today:
+                        continue
+                    name = re.sub(r"\*+", "", cells[0]).strip()
+                    loc = next((c for c in cells[1:] if re.search(r",\s*[A-Z][a-z]", c) and not DATE.search(c)), "")
+                    out.append({"name": name, "key": key(name), "loc": loc, "end": end.isoformat() if end else None, "program": cur})
+            rest = page.crop((0, top, page.width, page.height)).extract_text() if top < page.height else ""
+            cur = program(rest, cur)
     if not out:
-        txt = soup.get_text(" ", strip=True)
-        i = txt.find("Debarment List")
-        print("DEBUG len", len(html), "tables", len(soup.find_all("table")), "title", soup.title.string if soup.title else None, file=sys.stderr)
-        print("DEBUG text:", txt[max(0, i - 200): i + 1500], file=sys.stderr)
-        print("DEBUG links:", [a.get("href") for a in soup.find_all("a") if a.get("href") and ("debar" in a.get("href").lower() or a.get("href").lower().endswith((".pdf", ".xlsx")))][:40], file=sys.stderr)
         sys.exit("no debarment rows parsed")
     (ROOT / "debarred.json").write_text(json.dumps({"source": URL, "built": today.isoformat(), "items": out}, ensure_ascii=False, separators=(",", ":")))
-    print(len(out), "active debarments")
+    import collections
+    print(len(out), "active debarments", dict(collections.Counter(x["program"] for x in out)), out[:3])
 
 
 if __name__ == "__main__":
