@@ -51,7 +51,7 @@ section>.w>p.m{margin:6px 0 14px}
 .chips button[aria-pressed=true]{background:var(--co);color:var(--on);border-color:var(--co);font-weight:600}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fg label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:500}
-@media(min-width:760px){.fg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:760px){.fg{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 .kpi div{background:var(--card);border-radius:14px;padding:10px 12px}
@@ -81,6 +81,8 @@ section>.w>p.m{margin:6px 0 14px}
 .jd summary::-webkit-details-marker{display:none}
 .jd summary::before{content:"ⓘ ";}
 .jd p{margin:4px 0 0;color:var(--ink);background:var(--zone);border-radius:12px;padding:10px 12px}
+.how{font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;background:var(--zone)}
+.how.h4{color:var(--co)}.how.h0,.how.h3{color:#9fc4ff}.how.h1,.how.h2{color:var(--warn)}
 .ce{display:flex;align-items:center;gap:8px;background:var(--zone);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px}
 .ce span{flex:1;overflow-wrap:anywhere}
 .ce button{flex:none;min-height:38px;font-size:13px;background:var(--co);color:var(--on);border:0;font-weight:600}
@@ -173,6 +175,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <label>Sortare<select id="sort"><option value="sc">Scor șanse</option><option value="n">Cele mai multe cereri</option><option value="aj">Salariu ajustat</option><option value="w">Salariu</option><option value="d">Cea mai recentă</option><option value="a">Nume A–Z</option></select></label>
 <label>Salariu minim / an<input id="wmin" type="number" inputmode="numeric" placeholder="$30000"></label>
 <label>Minim cereri / firmă<input id="nmin" type="number" inputmode="numeric" value="1"></label>
+<label>Cum aplici<select id="how"><option value="">Toate</option><option value="e">Email/telefon direct</option><option value="w">Pe site-ul firmei</option></select></label>
 <label>Tip angajator<select id="typ"><option value="">Toți</option><option value="d">Doar direcți</option><option value="s">Doar staffing</option></select></label>
 </div>
 </div></div>
@@ -236,7 +239,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <div><h3>PERM îl plătește firma</h3><p>Regula 20 CFR 656.12(b): angajatorul plătește avocatul și recrutarea. Tu plătești doar taxele tale: viză, medical, traduceri.</p></div>
 <div class="r"><h3>Semne de țeapă</h3><p>Bani pentru „loc garantat”, fără numele firmei, fără număr de caz PERM. Caută firma aici înainte să plătești ceva.</p></div>
 </div>
-<p class="fine">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
+<p class="fine">Date: DOL PERM Disclosure FY2026 Q4 (171.079 cereri). Necalificat/calificat e estimat din codul ocupației. „Aprobat, expirat” = au trecut 180 de zile de la aprobare. Scor șanse (0–100): ani de sponsorizare 2024–2026 (40), procent aprobări (30), volum (30). Staffing = NAICS 5613. „Cum aplici” e estimat automat din email și mărimea firmei (500+ angajați = firmă mare), nu verificat firmă cu firmă. Surse: <a href="https://www.dol.gov/agencies/eta/foreign-labor/performance">DOL OFLC</a> · <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA RPP</a> · <a href="https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html">Visa Bulletin</a>. Nu e consultanță juridică.</p>
 </div></section>
 
 <nav class="bn" aria-label="Secțiuni"><div>
@@ -346,6 +349,7 @@ const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 const BASE=Date.UTC(2020,0,1);
 const DS={};let view=[],shown=0,sel=new Set([0,1]),sts=new Set([0,1]);
+const HOW=['Email de imigrare – nu citesc aplicări, aplică pe site','Email de consultant/avocat – contactează firma direct','Firmă de staffing – aplică pe platforma lor','Firmă mare – aplică pe site-ul de cariere','Firmă mică – email sau telefon direct'];
 const SN=['Aprobat','Aprobat, expirat','Respins','Retras'];
 const AP=['Se aplică fără studii (EB-3 Other Workers)','Cere 2+ ani experiență (EB-3 calificat)','Cere licență universitară'];
 let SL={};try{SL=JSON.parse(localStorage.getItem('eb3-sl')||'{}')||{}}catch(e){SL={}}
@@ -383,7 +387,7 @@ function run(){
    if(!sel.has(c))continue;
    if(!sts.has(y))continue;
    if(wm&&w<wm)continue;
-   const EE=d.E[e];if(typ==='d'&&EE[5])continue;if(typ==='s'&&!EE[5])continue;
+   const EE=d.E[e];if(typ==='d'&&EE[5])continue;if(typ==='s'&&!EE[5])continue;const hw=$('how').value;if(hw==='e'&&(EE[10]??4)!==4)continue;if(hw==='w'&&![0,3].includes(EE[10]??4))continue;
    if(q&&!(d.el[e].includes(q)||d.tl[t].includes(q)||d.ll[l].includes(q)))continue;
    SC[d.S[s]]=(SC[d.S[s]]||0)+n;if(w&&sts.has(y)&&y<2)(WS[d.S[s]]||(WS[d.S[s]]=[])).push([w,n]);
    if(st&&s!==si)continue;
@@ -391,7 +395,7 @@ function run(){
    nrow+=n;if(w)ws.push([w,n]);
    const E=d.E[e];const k=keyOf(E[0]);
    let o=M.get(k);
-   if(!o){o={key:k,name:E[0],phone:E[1],email:E[2],naics:E[3],size:E[4],staff:E[5],mask:E[6],rate:E[7],days:E[8],score:E[9],asum:0,n:0,ti:new Map(),ci:new Map(),wsum:0,wn:0,last:0,cats:[0,0,0],pos:[]};M.set(k,o)}
+   if(!o){o={key:k,name:E[0],phone:E[1],email:E[2],naics:E[3],size:E[4],staff:E[5],cl:E[10]??4,mask:E[6],rate:E[7],days:E[8],score:E[9],asum:0,n:0,ti:new Map(),ci:new Map(),wsum:0,wn:0,last:0,cats:[0,0,0],pos:[]};M.set(k,o)}
    o.n+=n;o.ti.set(d.T[t],(o.ti.get(d.T[t])||0)+n);
    const loc=[d.L[l],d.S[s]].filter(Boolean).join(', ');if(loc)o.ci.set(loc,(o.ci.get(loc)||0)+n);
    if(w){o.wsum+=w*n;o.wn+=n;o.asum+=adj(w,d.S[s])*n}if(dd>o.last)o.last=dd;o.cats[c]+=n;o.pos.push([d.T[t],loc,y,w,n,c,dd,d.ro[t],d.S[s],KK]);if(E[9]>o.score){o.score=E[9];o.mask=E[6];o.rate=E[7];o.days=E[8]}
@@ -419,6 +423,7 @@ function card(o,i){
  <ul class="pos">${pl}</ul>
  ${ps.length>6?`<div class="m">+ încă ${ps.length-6} poziții</div>`:''}
  <div class="m">Salariu mediu ${money(avg)}/an${o.wn?' (≈'+money(o.asum/o.wn)+' ajustat la costul vieții)':''} · ultima decizie ${day(o.last)}${o.size?' · '+esc(o.size)+' angajați':''}</div>
+ <div class="how h${o.cl}">Cum aplici: ${HOW[o.cl]}</div>
  ${o.phone?`<div class="m">Tel: ${esc(o.phone)}</div>`:''}
  ${o.email?`<div class="ce"><span>${esc(o.email)}</span><button data-ce="${i}">Copiază email</button></div>`:''}
  <div class="ln">
@@ -502,7 +507,7 @@ for(const b of $('cats').querySelectorAll('button'))b.onclick=async()=>{
 for(const b of $('stats').querySelectorAll('button'))b.onclick=()=>{const s=+b.dataset.s;sts.has(s)?sts.delete(s):sts.add(s);b.setAttribute('aria-pressed',sts.has(s));run()};
 let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(run,250)};
 $('q').oninput=later;$('wmin').oninput=later;$('nmin').oninput=later;
-for(const id of ['sta','sort','typ'])$(id).onchange=run;
+for(const id of ['sta','sort','typ','how'])$(id).onchange=run;
 
 let REP={};
 function drawJobs(JG){
