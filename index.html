@@ -155,6 +155,18 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 .bn a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bn a.on{color:var(--co)}
 .bn #k4{position:absolute;top:0;left:calc(50% + 6px);background:var(--co);color:var(--on);font-size:10px;font-weight:700;border-radius:99px;padding:0 5px;min-width:16px;text-align:center}
+
+.mdl{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.mdl[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet h3{font-size:19px;margin-bottom:4px}
+.sheet label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:500;margin-top:10px}
+.sheet textarea{width:100%;min-height:42vh;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--zone);font-size:15px;line-height:1.45}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sheet .acts button{flex:1 1 140px}
+.warn{color:var(--warn);font-size:13px;margin-top:8px}
+.me{display:grid;gap:8px;background:var(--zone);border-radius:14px;padding:12px;margin-top:10px}
+.me textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -260,6 +272,9 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <button id="cpcsv">Copiază lista</button>
 <button id="clr">Golește</button>
 </div>
+<h3 style="margin-top:24px">Datele voastre pentru email</h3>
+<p class="m">Se completează automat în emailurile generate. Rămân doar pe telefonul ăsta.</p>
+<div id="mebox"></div>
 <p class="m" style="margin-top:20px" id="tplh">Email gata scris, în engleză. Apasă „Email” pe o firmă (EB-3) sau pe un job (H-2B) ca să-l completeze automat.</p>
 <textarea id="tpl"></textarea>
 <div class="acts"><button class="p" id="cptpl">Copiază emailul</button></div>
@@ -286,6 +301,16 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <a href="#lista"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Lista<b id="k4">0</b></a>
 </div></nav>
 
+<div class="mdl" id="mdl" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+<h3 id="mt">Email</h3><div class="m" id="msub"></div>
+<div class="chips" id="mwho" style="margin-top:10px"></div>
+<div class="warn" id="mwarn" hidden></div>
+<label>Către<input id="mto" type="email" inputmode="email"></label>
+<label>Subiect<input id="msj"></label>
+<label>Mesaj<textarea id="mbody"></textarea></label>
+<div class="acts"><button class="p" id="mopen">Deschide în Mail</button><button id="mcopy">Copiază mesajul</button><button id="mcto">Copiază adresa</button><button id="mclose">Închide</button></div>
+<div class="m" id="mmsg" style="margin-top:8px">Atașează CV-urile în aplicația de mail înainte să trimiți.</div>
+</div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -499,8 +524,8 @@ $('out').addEventListener('click',ev=>{
  }
  if(b.dataset.ce!==undefined){const o=view[+b.dataset.ce];navigator.clipboard.writeText(o.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat – selectează manual'})}
  if(b.dataset.e!==undefined){
-  const o=view[+b.dataset.e];fillTpl(o.name,tc(top(o.ti,1)[0]?.[0]||''),tc(top(o.ci,1)[0]?.[0]||''));
-  $('tpl').scrollIntoView({behavior:'smooth',block:'center'});
+  const o=view[+b.dataset.e];const p=o.pos.slice().sort((a,b)=>(a[2]-b[2])||(b[6]-a[6]))[0]||[];
+  openMail({kind:'eb3',emp:o.name,job:tc(p[0]||''),loc:(p[1]||'').replace(/^([^,]*)/,m=>tc(m)),to:o.email||''});
  }
 });
 function drawSL(){
@@ -680,7 +705,7 @@ function hmore(){const c=$('hcards');if(!c){$('hmore').hidden=true;return}const 
 $('hmore').onclick=hmore;
 $('hout').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.hce!==undefined){const j=hview[+b.dataset.hce];navigator.clipboard.writeText(j.email).then(()=>{b.textContent='✓ Copiat';setTimeout(()=>b.textContent='Copiază email',1500)},()=>{b.textContent='Blocat'})}
- if(b.dataset.he!==undefined){fillTplH2B(hview[+b.dataset.he]);$('tpl').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(b.dataset.he!==undefined){const j=hview[+b.dataset.he];openMail({kind:'h2b',emp:j.employer||'',job:tc(j.title||''),loc:[tc(j.city||''),j.state].filter(Boolean).join(', '),per:j.start&&j.end?`${dRO(j.start)} – ${dRO(j.end)}`:'',id:j.id,to:j.email||''})}
  if(b.dataset.hs!==undefined){const j=hview[+b.dataset.hs],k='H2B:'+j.id;if(SL[k])delete SL[k];else SL[k]={name:'H-2B · '+(j.employer||''),n:j.workers||0,titles:tc(j.title||'')+' $'+hourly(j).toFixed(2)+'/oră',loc:tc(j.city||'')+', '+(j.state||''),phone:j.phone||'',email:j.email||'',st:0,d:today()};saveSL();b.classList.toggle('on',!!SL[k]);b.textContent=SL[k]?'✓ În listă':'+ Listă';drawSL()}});
 for(const id of ['hnew','hhouse','hmail','hstarted'])$(id).onclick=()=>{const k=id.slice(1);hf[k]=!hf[k];$(id).setAttribute('aria-pressed',hf[k]);runH()};
 for(const id of ['hsta','hsort'])$(id).onchange=runH;$('hmin').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(runH,250)};
@@ -698,7 +723,80 @@ const debTag=n=>{const d=DEB.get(dkey(n));return d?`<span class="st">⚠ Interzi
 fetch('debarred.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;for(const x of d.items||[])DEB.set(x.key||dkey(x.name),x);if(DEB.size){run();if(MODE==='h2b')runH()}}).catch(()=>{});
 
 get('eb3.json','datele DOL 2026 (≈0,7 MB)').then(()=>{fill();ok();run()}).catch(e=>{$('st').textContent='Nu s-au putut încărca datele: '+e.message+'. Reîncarcă pagina.'});
+
+(function(){
+const ME_DEF=[{name:'',phone:'',email:'',about:''},{name:'',phone:'',email:'',about:''}];
+let ME=LS.get('eb3-me',ME_DEF);if(!Array.isArray(ME)||ME.length<2)ME=ME_DEF;
+const saveME=()=>LS.set('eb3-me',ME);
+function drawME(){
+ $('mebox').innerHTML=[0,1].map(i=>`<div class="me"><b>${esc(PROF[i]||('Persoana '+(i+1)))}</b>
+ <input data-me="${i}" data-f="name" placeholder="Nume complet" value="${esc(ME[i].name)}">
+ <input data-me="${i}" data-f="phone" placeholder="Telefon / WhatsApp" inputmode="tel" value="${esc(ME[i].phone)}">
+ <input data-me="${i}" data-f="email" placeholder="Email" inputmode="email" value="${esc(ME[i].email)}">
+ <textarea data-me="${i}" data-f="about" placeholder="Despre tine, în engleză, câte o idee pe rând (ex: Administrative assistant at an insurance agency in Bucharest)">${esc(ME[i].about)}</textarea></div>`).join('');
+}
+$('mebox').addEventListener('input',e=>{const t=e.target;if(t.dataset.me===undefined)return;ME[+t.dataset.me][t.dataset.f]=t.value;saveME()});
+drawME();
+let CUR=null,WHO=LS.get('eb3-who',2);
+const lines=a=>String(a||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>'- '+x.replace(/^[-•]\s*/,'')).join('\n');
+const nm=i=>ME[i].name||('['+(PROF[i]||'Name')+']');
+function sig(ids){return ids.map(i=>[nm(i),ME[i].phone,ME[i].email].filter(Boolean).join('\n')).join('\n\n')}
+function build(){
+ if(!CUR)return;const c=CUR,ids=WHO===2?[0,1]:[WHO],two=ids.length===2;
+ const job=c.job||'[position]',loc=c.loc;
+ const intro=two?`My name is ${nm(0)}, and I'm writing on behalf of myself and my partner, ${nm(1)}. We're based in Bucharest, Romania`:`My name is ${nm(ids[0])}, and I'm based in Bucharest, Romania`;
+ const about=ids.map(i=>{const a=lines(ME[i].about);return a?(two?nm(i)+'\n'+a:a):(two?nm(i)+'\n- [experience]':'- [experience]')}).join('\n\n');
+ let sj,b;
+ if(c.kind==='eb3'){
+  sj=`Application for ${job}${loc?' ('+loc+')':''} – EB-3 sponsorship`;
+  b=`Dear Hiring Team at ${c.emp||'[Company]'},
+
+${intro}. ${two?'We':'I'} found your company in the U.S. Department of Labor records as an employer that has sponsored workers through the EB-3 program, and ${two?"we'd":"I'd"} love to be considered for the ${job} position${loc?' in '+loc:''}, or any similar role you may have.
+
+${two?'A bit about us:':'A bit about me:'}
+${about}
+
+${two?"We're":"I'm"} ready to relocate and commit long-term, and ${two?"we're":"I'm"} not working with any agency. ${two?'Our resumes are':'My resume is'} attached, and ${two?"we're":"I'm"} happy to do a video call at any time.
+
+Would you consider ${two?'us':'me'} for a sponsored position?
+
+Thank you for your time,
+${sig(ids)}`;
+ }else{
+  sj=`Application – ${job} (H-2B, ${loc}${c.per?', '+c.per:''})`;
+  b=`Dear Hiring Team at ${c.emp||'[Company]'},
+
+${intro}, and ${two?"we'd":"I'd"} like to apply for the ${job} position in ${loc}, listed on SeasonalJobs.dol.gov (case ${c.id})${c.per?', for the season '+c.per:''}.
+
+${two?'A bit about us:':'A bit about me:'}
+${about}
+
+${two?"We're":"I'm"} available for the full season and can arrive before the start date. ${two?'We':'I'} understand this is a temporary H-2B position and plan to return home at the end of the season. Romania is an H-2B eligible country.
+
+${two?'Our resumes are':'My resume is'} attached, and ${two?"we're":"I'm"} happy to do a video interview at any time. Could you please let ${two?'us':'me'} know the next steps?
+
+Thank you for your time,
+${sig(ids)}`;
+ }
+ $('msj').value=sj;$('mbody').value=b;
+ const miss=ids.filter(i=>!ME[i].name||!ME[i].about.trim());
+ $('mwarn').hidden=!miss.length;$('mwarn').innerHTML=miss.length?'Lipsesc datele pentru '+miss.map(i=>esc(PROF[i])).join(' și ')+'. Completează-le în <a href="#lista" id="mgo">Lista → Datele voastre</a>.':'';
+ $('mwho').innerHTML=[0,1,2].map(i=>`<button data-w="${i}" aria-pressed="${WHO===i}">${i===2?'Amândoi':esc(PROF[i])}</button>`).join('');
+}
+window.openMail=function(c){CUR=c;$('mt').textContent=c.kind==='eb3'?'Email EB-3':'Email H-2B';$('msub').textContent=[c.emp,c.job,c.loc].filter(Boolean).join(' · ');$('mto').value=c.to||'';$('mcto').disabled=!c.to;if(!c.to)$('mmsg').textContent='Firma nu are email în date. Caută adresa pe site-ul lor.';else $('mmsg').textContent='Atașează CV-urile în aplicația de mail înainte să trimiți.';build();$('mdl').hidden=false;document.body.style.overflow='hidden'};
+const close=()=>{$('mdl').hidden=true;document.body.style.overflow=''};
+$('mclose').onclick=close;$('mdl').onclick=e=>{if(e.target.id==='mdl')close();if(e.target.id==='mgo')close()};
+$('mwho').onclick=e=>{const b=e.target.closest('button');if(!b)return;WHO=+b.dataset.w;LS.set('eb3-who',WHO);build()};
+$('mopen').onclick=()=>{location.href='mailto:'+encodeURIComponent($('mto').value.trim()).replace(/%40/g,'@')+'?subject='+encodeURIComponent($('msj').value)+'&body='+encodeURIComponent($('mbody').value)};
+const cp=(t,btn,lab)=>navigator.clipboard.writeText(t).then(()=>{btn.textContent='✓ Copiat';setTimeout(()=>btn.textContent=lab,1500)},()=>{btn.textContent='Blocat'});
+$('mcopy').onclick=()=>cp('Subject: '+$('msj').value+'\n\n'+$('mbody').value,$('mcopy'),'Copiază mesajul');
+$('mcto').onclick=()=>cp($('mto').value,$('mcto'),'Copiază adresa');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mdl').hidden)close()});
+})();
 }
 </script>
+
+
+
 </body>
 </html>
