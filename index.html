@@ -211,6 +211,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <div><b id="k2">–</b><span>firme</span></div>
 <div><b id="k3">–</b><span>salariu median</span></div>
 </div>
+<div class="acts" style="margin:0 0 12px"><button id="xeb3">⬇ Descarcă lista (Excel)</button></div>
 <div id="out"><div class="empty">Se încarcă…</div></div>
 <button id="more" hidden>Arată mai multe firme</button>
 </div></section>
@@ -230,6 +231,7 @@ textarea{width:100%;min-height:240px;font-size:14px;line-height:1.5;padding:12px
 <button id="hstarted" aria-pressed="false">Arată și cele începute</button>
 </div>
 <div class="kpi"><div><b id="hk1">–</b><span>joburi</span></div><div><b id="hk2">–</b><span>locuri</span></div><div><b id="hk3">–</b><span>noi (7 zile)</span></div></div>
+<div class="acts" style="margin:0 0 12px"><button id="xh2b">⬇ Descarcă lista (Excel)</button></div>
 <div id="hout"></div>
 <button id="hmore" hidden>Arată mai multe</button>
 </div></section>
@@ -793,6 +795,26 @@ $('mcopy').onclick=()=>cp('Subject: '+$('msj').value+'\n\n'+$('mbody').value,$('
 $('mcto').onclick=()=>cp($('mto').value,$('mcto'),'Copiază adresa');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mdl').hidden)close()});
 })();
+
+const csvq=v=>{v=v==null?'':String(v);return /[";\n,]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function dl(name,rows){
+ const txt='\ufeff'+rows.map(r=>r.map(csvq).join(';')).join('\r\n');
+ const blob=new Blob([txt],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('xeb3').onclick=()=>{
+ const rows=[['Firmă','Post','Ce înseamnă','Oraș, stat','Salariu ($/an)','Status','Cereri','Ultima decizie','Email','Telefon','Site firmă','Cum aplici']];
+ for(const o of view)for(const p of o.pos)rows.push([o.name,tc(p[0]),p[7]||'',(p[1]||'').replace(/^([^,]*)/,m=>tc(m)),p[3]||'',SN[p[2]],p[4],day(p[6]),o.email||'',o.phone||'',siteOf(o.email),HOW[o.cl??4]]);
+ if(rows.length<2){alert('Nicio firmă pentru filtrele alese.');return}
+ dl(`EB3_${$('sta').value||'toate'}_${stamp()}.csv`,rows);
+};
+$('xh2b').onclick=()=>{
+ if(!hview||!hview.length){alert('Niciun job pentru filtrele alese.');return}
+ const rows=[['Firmă','Post','Ce înseamnă','Oraș','Stat','Locuri','Salariu','Per','Salariu/oră','Început','Sfârșit','Aplică până la (estimat)','Cazare','Email','Telefon','Caz DOL','Link']];
+ for(const j of hview){const cb=closeBy(j.start);rows.push([j.employer,tc(j.title||''),tr(j.title||''),tc(j.city||''),j.state,j.workers,j.wage,j.per,hourly(j).toFixed(2),j.start,j.end,cb?cb.toISOString().slice(0,10):'',j.housing?'Da':'Nu',j.email||'',j.phone||'',j.id,j.url||''])}
+ dl(`H2B_${$('hsta').value||'toate'}_${stamp()}.csv`,rows);
+};
 }
 </script>
 
