@@ -382,6 +382,9 @@ const tr=t=>{const w=String(t).toUpperCase().match(/[A-Z]+/g)||[];let k=0;const 
 const FREE=/(gmail|yahoo|hotmail|outlook|aol|icloud|live|msn|comcast|sbcglobal|att|verizon|mail|me|naver|daum|qq|163|126|protonmail|ymail|bellsouth|cox|charter|earthlink|hanmail|rocketmail|gmx)\./i;
 const siteOf=e=>{const d=String(e||'').toLowerCase().split('@')[1];return d&&/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)&&!FREE.test(d)&&!/law|legal|immigra|perm|visa|jobandtalent/.test(d)?'https://'+d:''};
 const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const STN={AL:'alabama',AK:'alaska',AZ:'arizona',AR:'arkansas',CA:'california',CO:'colorado',CT:'connecticut',DE:'delaware',DC:'district of columbia washington dc',FL:'florida',GA:'georgia',HI:'hawaii',ID:'idaho',IL:'illinois',IN:'indiana',IA:'iowa',KS:'kansas',KY:'kentucky',LA:'louisiana',ME:'maine',MD:'maryland',MA:'massachusetts',MI:'michigan',MN:'minnesota',MS:'mississippi',MO:'missouri',MT:'montana',NE:'nebraska',NV:'nevada',NH:'new hampshire',NJ:'new jersey',NM:'new mexico',NY:'new york',NC:'north carolina',ND:'north dakota',OH:'ohio',OK:'oklahoma',OR:'oregon',PA:'pennsylvania',RI:'rhode island',SC:'south carolina',SD:'south dakota',TN:'tennessee',TX:'texas',UT:'utah',VT:'vermont',VA:'virginia',WA:'washington',WV:'west virginia',WI:'wisconsin',WY:'wyoming',PR:'puerto rico',GU:'guam',VI:'virgin islands',MP:'northern mariana islands'};
+const qtok=q=>q.split(/\s+/).filter(Boolean);const hit=(h,tk)=>tk.every(w=>h.includes(w));
+
 
 const BASE=Date.UTC(2020,0,1);
 const DS={};let view=[],shown=0,sel=new Set([0,1]),sts=new Set([0,1]);
@@ -418,7 +421,7 @@ function fill(){
 }
 const keyOf=n=>String(n).toUpperCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
 function run(){
- const q=fold($('q').value.trim()),typ=$('typ').value,st=$('sta').value,wm=+$('wmin').value||0,nm=+$('nmin').value||1;
+ const q=fold($('q').value.trim()),qt=qtok(q),typ=$('typ').value,st=$('sta').value,wm=+$('wmin').value||0,nm=+$('nmin').value||1;
  const M=new Map();let nrow=0;const ws=[];const SC={},WS={},JG={};
  const sets=[];if(DS['eb3.json'])sets.push(DS['eb3.json']);if(sel.has(2)&&DS['prof.json'])sets.push(DS['prof.json']);
  for(const d of sets){
@@ -429,7 +432,7 @@ function run(){
    if(!sts.has(y))continue;
    if(wm&&w<wm)continue;
    const EE=d.E[e];if(typ==='d'&&EE[5])continue;if(typ==='s'&&!EE[5])continue;const hw=$('how').value;if(hw==='e'&&(EE[10]??4)!==4)continue;if(hw==='w'&&![0,3].includes(EE[10]??4))continue;
-   if(q&&!(d.el[e].includes(q)||d.tl[t].includes(q)||d.ll[l].includes(q)))continue;
+   if(qt.length&&!hit(d.el[e]+' '+d.tl[t]+' '+d.ll[l]+' '+fold(d.S[s])+' '+(STN[d.S[s]]||''),qt))continue;
    SC[d.S[s]]=(SC[d.S[s]]||0)+n;if(w&&sts.has(y)&&y<2)(WS[d.S[s]]||(WS[d.S[s]]=[])).push([w,n]);
    if(st&&s!==si)continue;
    if(y<2){const g=JG[KK[0]]||(JG[KK[0]]={k:KK[0],t:KK[1],n:0,ws:[]});g.n+=n;if(w)g.ws.push([w,n])}
@@ -648,8 +651,8 @@ async function loadH2B(){
 }
 function runH(){
  if(!HJ)return;
- const q=fold($('q').value.trim()),st=$('hsta').value,mn=+$('hmin').value||0,t=isoToday();
- hview=HJ.jobs.filter(j=>(hf.started||!j.start||j.start>=t)&&(!st||j.state===st)&&(!mn||hourly(j)>=mn)&&(!hf.new||daysAgo(j.seen)<=7)&&(!hf.house||j.housing)&&(!hf.mail||j.email)&&(!q||fold([j.title,j.occ,j.employer,j.city,j.state,tr(j.title||'')].join(' ')).includes(q)));
+ const q=fold($('q').value.trim()),qt=qtok(q),st=$('hsta').value,mn=+$('hmin').value||0,t=isoToday();
+ hview=HJ.jobs.filter(j=>(hf.started||!j.start||j.start>=t)&&(!st||j.state===st)&&(!mn||hourly(j)>=mn)&&(!hf.new||daysAgo(j.seen)<=7)&&(!hf.house||j.housing)&&(!hf.mail||j.email)&&(!qt.length||hit(fold([j.title,j.occ,j.employer,j.city,j.state,STN[j.state]||'',tr(j.title||'')].join(' ')),qt)));
  const so=$('hsort').value;
  hview.sort(so==='w'?(a,b)=>hourly(b)-hourly(a):so==='s'?(a,b)=>(a.start||'9')<(b.start||'9')?-1:1:so==='k'?(a,b)=>(b.workers||0)-(a.workers||0):(a,b)=>(b.seen||'').localeCompare(a.seen||'')||(b.accepted||'').localeCompare(a.accepted||''));
  $('hk1').textContent=hview.length.toLocaleString('ro-RO');$('hk2').textContent=hview.reduce((s,j)=>s+(j.workers||0),0).toLocaleString('ro-RO');$('hk3').textContent=hview.filter(j=>daysAgo(j.seen)<=7).length.toLocaleString('ro-RO');
